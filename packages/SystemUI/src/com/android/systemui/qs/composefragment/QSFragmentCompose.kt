@@ -162,6 +162,7 @@ import com.android.systemui.util.asIndenting
 import com.android.systemui.util.kotlin.pairwise
 import com.android.systemui.util.printSection
 import com.android.systemui.util.println
+import org.cobogos.systemui.ActionCenterControls
 import java.io.PrintWriter
 import java.util.function.Consumer
 import javax.inject.Inject
@@ -778,11 +779,12 @@ constructor(
                                 )
                                 .padding(horizontal = qsHorizontalMargin())
                     ) {
-                        QuickQuickSettingsLayout(
-                            brightness = BrightnessSlider,
-                            tiles = Tiles,
+                        ActionCenterControls(
+                            controls = viewModel.quickQuickSettingsViewModel,
+                            brightness = viewModel.containerViewModel.brightnessSliderViewModel,
+                            visible = isListening,
+                            settings = viewModel.footerActionsViewModel.settings,
                             media = Media,
-                            mediaInRow = viewModel.qqsMediaInRow,
                         )
                     }
                 }

@@ -424,6 +424,7 @@ android_library {
         "androidx.slice_slice-view",
         "dynamiccolors",
         "AccessibilityFloatingMenu-res",
+        "BriseResources",
     ],
     manifest: "AndroidManifest-res.xml",
     flags_packages: [

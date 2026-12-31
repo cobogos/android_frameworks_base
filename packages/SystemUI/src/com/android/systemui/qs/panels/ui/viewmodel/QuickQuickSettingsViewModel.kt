@@ -19,6 +19,8 @@ package com.android.systemui.qs.panels.ui.viewmodel
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.android.systemui.haptics.msdl.qs.TileHapticsViewModel
 import com.android.systemui.lifecycle.HydratedActivatable
 import com.android.systemui.media.controls.ui.controller.MediaHierarchyManager.Companion.LOCATION_QQS
@@ -37,7 +39,7 @@ import kotlinx.coroutines.launch
 class QuickQuickSettingsViewModel
 @AssistedInject
 constructor(
-    tilesInteractor: CurrentTilesInteractor,
+    private val tilesInteractor: CurrentTilesInteractor,
     qsColumnsViewModelFactory: QSColumnsViewModel.Factory,
     quickQuickSettingsRowInteractor: QuickQuickSettingsRowInteractor,
     mediaInRowInLandscapeViewModelFactory: MediaInRowInLandscapeViewModel.Factory,
@@ -76,8 +78,15 @@ constructor(
     val tileViewModels by derivedStateOf {
         currentTiles
             .map { SizedTileImpl(TileViewModel(it.tile, it.spec, it.expandable), it.spec.width()) }
-            .let { splitInRowsSequence(it, columns).take(rows).toList().flatten() }
+            .let { splitInRowsSequence(it, columns).take(if (showsAll) Int.MAX_VALUE else 1).toList().flatten() }
     }
+
+    /** CobogOS: whether the controls beyond the first row are shown. */
+    var showsAll by mutableStateOf(false)
+
+    /** CobogOS: keeps this order of the controls shown, with the others after them. */
+    fun arrange(shown: List<TileSpec>) =
+        tilesInteractor.setTiles(shown + tilesInteractor.currentTilesSpecs.filterNot { it in shown })
 
     override suspend fun onActivated() {
         coroutineScope {
@@ -91,7 +100,7 @@ constructor(
         fun create(): QuickQuickSettingsViewModel
     }
 
-    private fun TileSpec.width(): Int = if (largeTiles.contains(this)) largeTilesSpan else 1
+    private fun TileSpec.width(): Int = 1 // CobogOS: every control is a Small Tile
 
     companion object {
         /** Behavior of the media carousel in quick quick settings */
