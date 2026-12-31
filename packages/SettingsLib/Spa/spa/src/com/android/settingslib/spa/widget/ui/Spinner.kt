@@ -164,6 +164,7 @@ fun Spinner(options: List<SpinnerOption>, selectedId: Int?, setId: (id: Int) -> 
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
                 contentPadding = contentPadding,
+                shape = SettingsShape.Button, // CobogOS
             ) {
                 SpinnerText(options.find { it.id == selectedId })
                 ExpandIcon(expanded)

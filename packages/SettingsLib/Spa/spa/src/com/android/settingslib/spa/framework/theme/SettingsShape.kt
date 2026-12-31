@@ -18,8 +18,19 @@ package com.android.settingslib.spa.framework.theme
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 
 object SettingsShape {
+    /** CobogOS: the corners of a button, which follow the Corner Style. */
+    val Button: RoundedCornerShape
+        @Composable
+        get() {
+            val resources = LocalContext.current.resources
+            val radius = resources.getIdentifier("config_buttonCornerRadius", "dimen", "android")
+            return RoundedCornerShape(resources.getDimension(radius))
+        }
+
     val CornerFull = CircleShape
     val CornerExtraSmall2 = RoundedCornerShape(SettingsRadius.extraSmall2)
     val CornerMedium = RoundedCornerShape(SettingsRadius.medium)

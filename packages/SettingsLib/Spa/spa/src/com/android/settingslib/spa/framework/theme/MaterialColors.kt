@@ -48,6 +48,6 @@ val ColorScheme.divider: Color
 val ColorScheme.surfaceTone: Color
     get() = primary.copy(SettingsOpacity.SurfaceTone)
 
-/** The overall background color in Settings. */
+/** The overall background color in Settings. CobogOS: that of Brise, and not that of a card. */
 val ColorScheme.settingsBackground: Color
-    get() = surfaceContainer
+    get() = surface

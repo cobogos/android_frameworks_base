@@ -199,7 +199,7 @@ private fun topAppBarColors() =
     } else {
         TopAppBarColors(
             containerColor = MaterialTheme.colorScheme.settingsBackground,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            scrolledContainerColor = MaterialTheme.colorScheme.settingsBackground, // CobogOS
             navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
             actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
