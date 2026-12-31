@@ -132,6 +132,8 @@ import com.android.systemui.statusbar.policy.SplitShadeStateController;
 import com.android.systemui.tuner.TunerService;
 import com.android.systemui.util.settings.SecureSettings;
 
+import org.cobogos.systemui.AppHeadingView;
+
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -514,6 +516,9 @@ public class NotificationStackScrollLayoutController implements Dumpable {
                     if (view instanceof ExpandableNotificationRow row) {
                         return mMagneticNotificationRowManager.isMagneticRowSwipedDismissible(row,
                                 endVelocity);
+                    } else if (view instanceof AppHeadingView) {
+                        // CobogOS: a heading has no magnet, so distance or speed decides.
+                        return mSwipeHelper.swipedFarEnough() || mSwipeHelper.swipedFastEnough();
                     } else {
                         return false;
                     }
@@ -575,6 +580,11 @@ public class NotificationStackScrollLayoutController implements Dumpable {
                 @Override
                 public void onChildDismissed(View view) {
                     logOnChildDismissed(view);
+                    if (view instanceof AppHeadingView heading) {
+                        // CobogOS: swiping the heading of an app dismisses all it has.
+                        heading.dismissCards();
+                        return;
+                    }
                     if (!(view instanceof ActivatableNotificationView row)) {
                         return;
                     }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- What Cards.kt keeps on the views of a notification. -->
+<resources>
+    <item type="id" name="brise_under_heading" />
+    <item type="id" name="brise_put_away" />
+    <item type="id" name="brise_own_margin" />
+</resources>

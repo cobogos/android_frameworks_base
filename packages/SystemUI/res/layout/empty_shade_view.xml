@@ -16,6 +16,7 @@
 
 <!-- This layout replaces status_bar_no_notifications when ShowIconInEmptyShade is turned on. -->
 <!-- Extends FrameLayout -->
+<!-- CobogOS: one line of text, where the first card would be. -->
 <com.android.systemui.statusbar.notification.emptyshade.ui.view.EmptyShadeIconView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -29,10 +30,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
+        android:gravity="start"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/empty_shade_vertical_padding"
-        android:paddingHorizontal="@dimen/empty_shade_horizontal_padding">
+        android:paddingVertical="@dimen/brise_space_4">
 
         <ImageView
             android:id="@id/icon"
@@ -40,7 +40,7 @@
             android:layout_height="@dimen/empty_shade_icon_size"
             android:layout_marginBottom="@dimen/empty_shade_icon_bottom_margin"
             android:scaleType="fitCenter"
-            android:tint="@color/materialColorOnSurface"
+            android:visibility="gone"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_trophy"></ImageView>
 
@@ -48,8 +48,7 @@
             android:id="@+id/text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:text="@string/empty_shade_text"
-            android:textAppearance="@style/TextAppearance.NotificationShadeText" />
+            android:textAppearance="@style/Brise.Type.Body" />
     </LinearLayout>
 </com.android.systemui.statusbar.notification.emptyshade.ui.view.EmptyShadeIconView>

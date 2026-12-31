@@ -223,7 +223,9 @@ import lineageos.providers.LineageSettings;
 
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -231,6 +233,7 @@ import java.util.function.Consumer;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
+import org.cobogos.systemui.ActionCenterSheet;
 
 @SysUISingleton
 public final class NotificationPanelViewController implements
@@ -354,6 +357,8 @@ public final class NotificationPanelViewController implements
     private boolean mSplitShadeEnabled;
     private KeyguardStatusBarViewController mKeyguardStatusBarViewController;
     private NotificationsQuickSettingsContainer mNotificationContainerParent;
+    /** CobogOS: moves the whole panel. */
+    private final ActionCenterSheet mSheet = new ActionCenterSheet(this::getSheetParts);
     private final NotificationsQSContainerController mNotificationsQSContainerController;
     private boolean mAnimateNextPositionUpdate;
     private final ScreenOffAnimationController mScreenOffAnimationController;
@@ -2308,7 +2313,9 @@ public final class NotificationPanelViewController implements
             expandedHeight = getMaxPanelHeight();
         }
         if (!SceneContainerFlag.isEnabled()) {
-            mNotificationStackScrollLayoutController.setExpandedHeight(expandedHeight);
+            mNotificationStackScrollLayoutController.setExpandedHeight(
+                    mSheet.isWhole() && expandedHeight > 0
+                            ? getMaxPanelTransitionDistance() : expandedHeight);
         }
         updateStatusBarIcons();
     }
@@ -3134,11 +3141,18 @@ public final class NotificationPanelViewController implements
             if (mExpandedFraction > 0f && mExpectingSynthesizedDown) {
                 mExpectingSynthesizedDown = false;
             }
+            // CobogOS: what is in the panel is laid out as if open, and the panel slides.
+            mSheet.moveTo(mExpandedFraction, mBarState == SHADE && !mSplitShadeEnabled,
+                    mExpandingFromHeadsUp || mHeadsUpManager.hasPinnedHeadsUp()
+                            || mHeadsUpManager.isTrackingHeadsUp().getValue());
+            mScrimController.setSheetWhole(mSheet.isWhole());
             mShadeRepository.setLegacyShadeExpansion(mExpandedFraction);
-            mQsController.setShadeExpansion(mExpandedHeight, mExpandedFraction);
+            mQsController.setShadeExpansion(
+                    mSheet.isWhole() && mExpandedHeight > 0 ? maxPanelHeight : mExpandedHeight,
+                    mSheet.shownFraction());
             mExpansionDragDownAmountPx = h;
             if (!SceneContainerFlag.isEnabled()) {
-                mAmbientState.setExpansionFraction(mExpandedFraction);
+                mAmbientState.setExpansionFraction(mSheet.shownFraction());
             }
             onHeightUpdated(mExpandedHeight);
             updateExpansionAndVisibility();
@@ -3153,6 +3167,15 @@ public final class NotificationPanelViewController implements
     private void setOverExpansionInternal(float overExpansion) {
         mLastGesturedOverExpansion = -1;
         setOverExpansion(overExpansion);
+    }
+
+    private List<View> getSheetParts() {
+        View root = mView.getRootView();
+        // The panel itself stays, because touches are measured from it.
+        return Arrays.asList(mNotificationContainerParent,
+                root.findViewById(R.id.shared_notification_container),
+                root.findViewById(R.id.scrim_behind),
+                root.findViewById(R.id.scrim_notifications));
     }
 
     /** Sets the expanded height relative to a number from 0 to 1. */

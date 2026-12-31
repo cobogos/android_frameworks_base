@@ -262,6 +262,7 @@ public class NotificationGroupingUtil {
             mProcessors.get(compI).apply(row, true /* reset */);
         }
         sanitizeTopLineViews(row);
+        org.cobogos.systemui.Cards.placeAgain(row); // CobogOS
     }
 
     private static class Processor {

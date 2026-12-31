@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: The CobogOS contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["frameworks_base_packages_SystemUI_license"],
+}
+
+// The tests of what CobogOS adds to SystemUI. They are apart from SystemUI-tests, whose helpers do
+// not compile in LineageOS 24.0, and use none of them.
+android_test {
+    name: "CobogosSystemUITests",
+    use_resource_processor: true,
+    defaults: ["systemui-non-platform-apis-defaults"],
+    platform_apis: true,
+    certificate: "platform",
+    dxflags: ["--multi-dex"],
+    compile_multilib: "both",
+    srcs: ["src/**/*.kt"],
+    static_libs: [
+        "SystemUI-core",
+        "androidx.test.ext.junit",
+        "androidx.test.rules",
+        "mockito-kotlin-nodeps",
+        "mockito-target-extended-minus-junit4",
+    ],
+    associates: ["SystemUI-core"],
+    libs: [
+        "android.test.base.stubs.system",
+        "android.test.mock.stubs.system",
+        "android.test.runner.stubs.system",
+        "keepanno-annotations",
+    ],
+    jni_libs: [
+        "libdexmakerjvmtiagent",
+        "libmultiplejvmtiagentsinterferenceagent",
+        "libstaticjvmtiagent",
+    ],
+    aaptflags: ["--extra-packages com.android.systemui"],
+}

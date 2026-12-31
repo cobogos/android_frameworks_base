@@ -378,6 +378,12 @@ public class StackScrollAlgorithm {
             StackScrollAlgorithmState algorithmState,
             AmbientState ambientState) {
 
+        if (ambientState.getHiddenShelf() != null) {
+            // Below the screen, because the shelf also clips the cards that go past its top.
+            ambientState.getHiddenShelf().getViewState().hidden = true;
+            ambientState.getHiddenShelf().getViewState().setYTranslation(
+                    ambientState.getLayoutMaxHeight(), "StackScrollAlgorithm.hiddenShelf");
+        }
         NotificationShelf shelf = ambientState.getShelf();
         if (shelf == null) {
             return;
@@ -493,7 +499,7 @@ public class StackScrollAlgorithm {
         for (int i = 0; i < childCount; i++) {
             ExpandableView v = (ExpandableView) mHostView.getChildAt(i);
             if (v.getVisibility() != View.GONE) {
-                if (v == ambientState.getShelf()) {
+                if (v == ambientState.getShelf() || v == ambientState.getHiddenShelf()) {
                     continue;
                 }
                 state.visibleChildren.add(v);
@@ -721,22 +727,19 @@ public class StackScrollAlgorithm {
                 if (((FooterView) view).shouldBeHidden() || !ambientState.isShadeExpanded()) {
                     viewState.hidden = true;
                 } else {
-                    final float footerEnd = algorithmState.mCurrentExpandedYPosition
-                            + view.getIntrinsicHeight();
-                    final boolean noSpaceForFooter =
-                            footerEnd > ambientState.getStackEndHeight();
+                    // CobogOS: "Clear all" is a Command Bar, always at the bottom of the screen.
+                    viewState.setYTranslation(ambientState.getLayoutMaxHeight()
+                                    - ambientState.getStackY() - view.getIntrinsicHeight(),
+                            "StackScrollAlgorithm.updateChild.commandBar");
                     ((FooterView.FooterViewState) viewState).hideContent =
-                            noSpaceForFooter || (ambientState.isClearAllInProgress()
-                                    && !hasNonClearableNotifs(algorithmState));
+                            ambientState.isClearAllInProgress()
+                                    && !hasNonClearableNotifs(algorithmState);
                 }
             }
         } else {
             if (isEmptyShadeView(view)) {
-                float fullHeight = SceneContainerFlag.isEnabled()
-                        ? ambientState.getStackCutoff() - ambientState.getStackScrollTop()
-                        : ambientState.getLayoutMaxHeight() + mMarginBottom
-                        - ambientState.getStackY();
-                viewState.setYTranslation((fullHeight - getMaxAllowedChildHeight(view)) / 2f,
+                // CobogOS: a line where the first card would be, and not in the middle.
+                viewState.setYTranslation(algorithmState.mCurrentYPosition,
                         "StackScrollAlgorithm.updateChild.emptyShade");
             } else if (view != ambientState.getTrackedHeadsUpRow()) {
                 if (ambientState.isExpansionChanging()) {
@@ -764,6 +767,10 @@ public class StackScrollAlgorithm {
                             - ambientState.getShelf().getIntrinsicHeight()
                             - mPaddingBetweenElements;
                     updateViewWithShelf(view, viewState, shelfStart);
+                } else {
+                    // CobogOS: with no shelf to go into, the cards are hidden while the panel is
+                    // closed. updateHeadsUpStates shows the one that is at the top of the screen.
+                    viewState.hidden = !ambientState.isShadeExpanded();
                 }
             }
             viewState.height = getMaxAllowedChildHeight(view);

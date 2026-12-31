@@ -38,23 +38,10 @@ object CombinedShadeHeadersConstraintManagerImpl : CombinedShadeHeadersConstrain
     override fun emptyCutoutConstraints(): ConstraintsChanges {
         return ConstraintsChanges(
             qqsConstraintsChanges = {
-                connect(R.id.date, ConstraintSet.END, R.id.barrier, ConstraintSet.START)
-                createBarrier(
-                    R.id.barrier,
-                    ConstraintSet.START,
-                    0,
-                    R.id.shade_header_system_icons,
-                    R.id.privacy_container,
-                )
-                connect(
-                    R.id.shade_header_system_icons,
-                    ConstraintSet.START,
-                    R.id.date,
-                    ConstraintSet.END,
-                )
-                connect(R.id.privacy_container, ConstraintSet.START, R.id.date, ConstraintSet.END)
+                // CobogOS: the icons end where the clock begins (res/xml/qqs_header.xml).
+                connect(R.id.shade_header_system_icons, ConstraintSet.END, R.id.clock, ConstraintSet.START)
+                setHorizontalBias(R.id.shade_header_system_icons, 0f)
                 constrainWidth(R.id.shade_header_system_icons, ViewGroup.LayoutParams.WRAP_CONTENT)
-                constrainedWidth(R.id.date, true)
                 constrainedWidth(R.id.shade_header_system_icons, true)
             }
         )
@@ -85,15 +72,11 @@ object CombinedShadeHeadersConstraintManagerImpl : CombinedShadeHeadersConstrain
             qqsConstraintsChanges = {
                 setGuidelineBegin(centerStart, offsetFromEdge)
                 setGuidelineEnd(centerEnd, offsetFromEdge)
-                connect(R.id.date, ConstraintSet.END, centerStart, ConstraintSet.START)
-                connect(
-                    R.id.shade_header_system_icons,
-                    ConstraintSet.START,
-                    centerEnd,
-                    ConstraintSet.END,
-                )
-                connect(R.id.privacy_container, ConstraintSet.START, centerEnd, ConstraintSet.END)
-                constrainedWidth(R.id.date, true)
+                // CobogOS: the icons are at the start of the screen, and stop at the cutout.
+                // The guidelines are not placed until the header is laid out again, so they do not help.
+                connect(R.id.shade_header_system_icons, ConstraintSet.END, R.id.clock, ConstraintSet.START)
+                if (offsetFromEdge > 0) constrainMaxWidth(R.id.shade_header_system_icons, offsetFromEdge)
+                setHorizontalBias(R.id.shade_header_system_icons, 0f)
                 constrainedWidth(R.id.shade_header_system_icons, true)
             },
             qsConstraintsChanges = {

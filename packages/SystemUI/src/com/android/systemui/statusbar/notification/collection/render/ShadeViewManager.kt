@@ -35,6 +35,7 @@ import com.android.systemui.statusbar.notification.stack.NotificationListContain
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import org.cobogos.systemui.AppHeadings
 
 /**
  * Responsible for building and applying the "shade node spec": the list (tree) of things that
@@ -68,6 +69,7 @@ constructor(
             nodeSpecBuilderLogger,
             bundleOnboardingAffordanceManager,
             summaryOnboardingAffordanceManager,
+            AppHeadings(context),
         )
     private val viewDiffer = ShadeViewDiffer(rootController, shadeViewDifferLogger)
 

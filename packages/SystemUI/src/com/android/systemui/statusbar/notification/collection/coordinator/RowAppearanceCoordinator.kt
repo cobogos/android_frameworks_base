@@ -93,7 +93,9 @@ constructor(
     }
 
     private fun getEntryToExpand(pipelineEntry: PipelineEntry): NotificationEntry? {
-        return pipelineEntry.asListEntry()?.representativeEntry?.takeIf { entry ->
+        // CobogOS: the notifications of a group are cards of their own, so the first one opens.
+        val first = (pipelineEntry as? GroupEntry)?.children?.firstOrNull()
+        return (first ?: pipelineEntry.asListEntry()?.representativeEntry)?.takeIf { entry ->
             !mSectionStyleProvider.isMinimizedSection(entry.section!!)
         }
     }

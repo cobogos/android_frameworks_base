@@ -109,8 +109,9 @@ constructor(
         )
 
     // Settings buttons are not visible when the message is.
-    val settingsButtonVisible: Flow<Boolean> = message.isVisible.map { !it }
-    val historyButtonVisible: Flow<Boolean> = message.isVisible.map { !it }
+    // CobogOS: the Command Bar has "Clear all" and nothing else. The other two are in Settings.
+    val settingsButtonVisible: Flow<Boolean> = flowOf(false)
+    val historyButtonVisible: Flow<Boolean> = flowOf(false)
 
     val manageOrHistoryButtonClick: Flow<SettingsIntent> by lazy {
         notificationSettingsInteractor.isNotificationHistoryEnabled.map {

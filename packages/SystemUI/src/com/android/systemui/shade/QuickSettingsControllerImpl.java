@@ -556,8 +556,9 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
     }
 
     boolean isExpansionEnabled() {
-        return mExpansionEnabledPolicy && mExpansionEnabledAmbient
-            && !isRemoteInputActiveWithKeyboardUp();
+        // CobogOS: the Action Center is one screen. The arrow beside the date shows every control
+        // on it, so there is no second stage to pull down to.
+        return false;
     }
 
     /** */

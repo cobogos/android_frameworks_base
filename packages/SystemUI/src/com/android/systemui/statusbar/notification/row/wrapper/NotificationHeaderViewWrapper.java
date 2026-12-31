@@ -54,6 +54,7 @@ import com.android.systemui.statusbar.notification.shared.NotificationAddXOnHove
 import com.android.systemui.statusbar.notification.shared.NotificationXButtonClipFix;
 
 import java.util.Stack;
+import org.cobogos.systemui.Cards;
 
 /**
  * Wraps a notification view which may or may not include a header.
@@ -203,6 +204,7 @@ public class NotificationHeaderViewWrapper extends NotificationViewWrapper imple
     @Override
     public void onContentUpdated(ExpandableNotificationRow row) {
         super.onContentUpdated(row);
+        Cards.dress(row, mView); // CobogOS
         mIsLowPriority = row.getEntryAdapter().isAmbient();
         mTransformLowPriorityTitle = !row.isChildInGroup() && !row.isSummaryWithChildren();
         ArraySet<View> previousViews = mTransformationHelper.getAllTransformingViews();

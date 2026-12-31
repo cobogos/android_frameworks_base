@@ -49,7 +49,10 @@
         android:paddingStart="@dimen/status_bar_padding_start"
         android:paddingEnd="@dimen/status_bar_padding_end"
         android:paddingTop="@dimen/status_bar_padding_top"
+        android:layoutDirection="rtl"
         android:orientation="horizontal">
+        <!-- CobogOS: the clock is at the right, and signal, Wi-Fi, and battery at the left. The
+             direction is that of the halves; what is in them keeps the direction of the locale. -->
 
         <!-- Container for the entire start half of the status bar. It will always use the same
              width, independent of the number of visible children and sub-children. -->

@@ -16,6 +16,7 @@
 
 package com.android.systemui.statusbar.notification.footer.ui.view;
 
+import static android.graphics.PorterDuff.Mode.SRC;
 import static android.graphics.PorterDuff.Mode.SRC_ATOP;
 
 import static com.android.systemui.Flags.notificationFooterBackgroundTintOptimization;
@@ -355,6 +356,12 @@ public class FooterView extends StackScrollerDecorView {
 
         mSeenNotifsFooterTextView.setTextColor(onSurface);
         mSeenNotifsFooterTextView.setCompoundDrawableTintList(ColorStateList.valueOf(onSurface));
+
+        // CobogOS: a Command Bar is one surface, and its buttons have none of their own.
+        mContent.setBackgroundColor(mContext.getColor(
+                com.android.internal.R.color.materialColorSurfaceContainer));
+        clearAllBg.setColorFilter(new PorterDuffColorFilter(Color.TRANSPARENT, SRC));
+        mClearAllButton.setCompoundDrawableTintList(ColorStateList.valueOf(onSurface));
 
         ColorUpdateLogger colorUpdateLogger = ColorUpdateLogger.getInstance();
         if (colorUpdateLogger != null) {

@@ -629,7 +629,14 @@ public class AmbientState implements Dumpable {
 
     @Nullable
     public NotificationShelf getShelf() {
-        return mShelf;
+        // CobogOS: the shelf is of the lock screen. In the Action Center, cards run under "Clear all".
+        return isOnKeyguard() ? mShelf : null;
+    }
+
+    /** CobogOS: the shelf, when it is not to be seen. */
+    @Nullable
+    public NotificationShelf getHiddenShelf() {
+        return isOnKeyguard() ? null : mShelf;
     }
 
     public void setContentHeight(int contentHeight) {

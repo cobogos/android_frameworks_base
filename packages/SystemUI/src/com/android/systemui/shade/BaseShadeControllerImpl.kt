@@ -49,7 +49,7 @@ abstract class BaseShadeControllerImpl(
 
     final override fun animateExpandQs() {
         if (isShadeEnabled) {
-            expandToQs()
+            expandToNotifications() // CobogOS: the Action Center is one screen
         }
     }
 

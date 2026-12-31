@@ -97,6 +97,8 @@ import kotlin.Deprecated;
 import kotlinx.coroutines.CoroutineDispatcher;
 import kotlinx.coroutines.ExperimentalCoroutinesApi;
 
+import org.cobogos.systemui.ActionCenterTransparency;
+
 import java.io.PrintWriter;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -252,6 +254,10 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
     private float mScrimBehindAlphaKeyguard = KEYGUARD_SCRIM_ALPHA;
 
     private float mRawPanelExpansionFraction;
+    /** CobogOS: the panel slides whole, so its background does not fade in. */
+    private boolean mSheetWhole;
+    /** CobogOS: how opaque the user wants the Action Center. */
+    private float mPanelOpacity = 1f;
     private float mPanelScrimMinFraction;
     // Calculated based on mRawPanelExpansionFraction and mPanelScrimMinFraction
     private float mPanelExpansionFraction = 1f; // Assume shade is expanded during initialization
@@ -440,6 +446,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
                 ScrimController.this.onThemeChanged();
             }
         });
+        ActionCenterTransparency.whenChanged(context, handler, this::onThemeChanged); // CobogOS
         mColors = new GradientColors();
         mPrimaryBouncerToDreamingTransitionViewModel = primaryBouncerToDreamingTransitionViewModel;
         mPrimaryBouncerToGoneTransitionViewModel = primaryBouncerToGoneTransitionViewModel;
@@ -816,6 +823,11 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
         calculateAndUpdatePanelExpansion();
     }
 
+    /** CobogOS: whether the panel slides in one piece. */
+    public void setSheetWhole(boolean isWhole) {
+        mSheetWhole = isWhole;
+    }
+
     /** See {@link NotificationPanelViewController#setPanelScrimMinFraction(float)}. */
     public void setPanelScrimMinFraction(float minFraction) {
         if (isNaN(minFraction)) {
@@ -1062,6 +1074,9 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
             if (!mScreenOffAnimationController.shouldExpandNotifications()
                     && !mAnimatingPanelExpansionOnUnlock
                     && !occluding) {
+                // CobogOS: how much of the background is seen.
+                final float shown = mSheetWhole && mState == ScrimState.UNLOCKED
+                        && mPanelExpansionFraction > 0f ? 1f : mPanelExpansionFraction;
                 if (mTransparentScrimBackground) {
                     mBehindAlpha = 0;
                     mNotificationsAlpha = 0;
@@ -1074,17 +1089,22 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
                     if (Flags.notificationShadeBlur() && isBlurCurrentlySupported()) {
                         // TODO (b/390730594): match any spec for controlling alpha based on shade
                         //  expansion fraction.
-                        mBehindAlpha = mState.getBehindAlpha() * mPanelExpansionFraction;
+                        mBehindAlpha = mState.getBehindAlpha() * shown;
                         mBehindTint = mState.getBehindTint();
-                        mNotificationsAlpha = mState.getNotifAlpha() * mPanelExpansionFraction;
+                        mNotificationsAlpha = mState.getNotifAlpha() * shown;
                         mNotificationsTint = mState.getNotifTint();
                     } else {
                         mBehindAlpha = mLargeScreenShadeInterpolator.getBehindScrimAlpha(
-                                mPanelExpansionFraction * getDefaultScrimAlpha());
+                                shown * getDefaultScrimAlpha());
                         mNotificationsAlpha =
                                 mLargeScreenShadeInterpolator.getNotificationScrimAlpha(
-                                        mPanelExpansionFraction);
+                                        shown);
                     }
+                }
+                if (mState == ScrimState.UNLOCKED) {
+                    // CobogOS: one background, behind the controls and the notifications.
+                    mBehindAlpha *= mPanelOpacity;
+                    mNotificationsAlpha = 0;
                 }
                 mBehindTint = mState.getBehindTint();
                 mInFrontAlpha = 0;
@@ -1686,11 +1706,12 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
             state.setNotificationScrimColor(getNotificationsScrimColor());
         }
 
+        mPanelOpacity = ActionCenterTransparency.opacity(mContext); // CobogOS
         mNeedsDrawableColorUpdate = true;
     }
 
     private int getNotificationsScrimColor() {
-        return ShadeColors.notificationScrim(mContext, isBlurCurrentlySupported());
+        return getShadePanelColor(); // CobogOS: that of the controls
     }
 
     private int getShadePanelColor() {

@@ -152,6 +152,8 @@ import kotlin.jvm.functions.Function1;
 
 import kotlinx.coroutines.DisposableHandle;
 
+import org.cobogos.systemui.AppHeadingView;
+
 import java.io.PrintWriter;
 import java.lang.annotation.Retention;
 import java.util.ArrayDeque;
@@ -1152,6 +1154,10 @@ public class NotificationStackScrollLayout
         final int size = getChildCount();
         for (int i = 0; i < size; i++) {
             measureChild(getChildAt(i), childWidthSpec, childHeightSpec);
+        }
+        if (mFooterView != null) {
+            // CobogOS: a Command Bar goes from one side of the screen to the other.
+            measureChild(mFooterView, widthMeasureSpec, childHeightSpec);
         }
         if (SceneContainerFlag.isEnabled()) {
             setMaxLayoutHeight(getMeasuredHeight());
@@ -5322,7 +5328,7 @@ public class NotificationStackScrollLayout
 
         if (mEmptyShadeView != null) {
             if (ShowIconInEmptyShade.isEnabled()) {
-                ((EmptyShadeIconView) mEmptyShadeView).setContentColor(onSurface);
+                ((EmptyShadeIconView) mEmptyShadeView).setContentColor(onSurfaceVariant);
             } else {
                 ((EmptyShadeView) mEmptyShadeView).setTextColors(onSurface, onSurfaceVariant);
             }
@@ -6496,7 +6502,8 @@ public class NotificationStackScrollLayout
 
 
     void onSwipeBegin(View viewSwiped) {
-        if (!(viewSwiped instanceof ExpandableNotificationRow)) {
+        if (!(viewSwiped instanceof ExpandableNotificationRow)
+                && !(viewSwiped instanceof AppHeadingView)) { // CobogOS
             return;
         }
         mSectionsManager.updateFirstAndLastViewsForAllSections(
@@ -7400,6 +7407,9 @@ public class NotificationStackScrollLayout
     static boolean canChildBeDismissed(View v) {
         if (v instanceof ExpandableNotificationRow row) {
             return row.canExpandableViewBeDismissed();
+        }
+        if (v instanceof AppHeadingView heading) {
+            return heading.isDismissable();
         }
         return false;
     }

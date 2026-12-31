@@ -29,6 +29,7 @@ import com.android.systemui.statusbar.notification.collection.PipelineEntry
 import com.android.systemui.statusbar.notification.collection.listbuilder.NotifSection
 import com.android.systemui.statusbar.notification.collection.provider.SectionHeaderVisibilityProvider
 import com.android.systemui.util.Compile
+import org.cobogos.systemui.AppHeadings
 
 /**
  * Converts a notif list (the output of the ShadeListBuilder) into a NodeSpec, an abstract
@@ -48,6 +49,7 @@ class NodeSpecBuilder(
     private val logger: NodeSpecBuilderLogger,
     @Bundles private val bundleOnboardingAffordanceManager: OnboardingAffordanceManager,
     @Summarization private val summaryOnboardingAffordanceManager: OnboardingAffordanceManager,
+    private val appHeadings: AppHeadings? = null,
 ) {
     private var lastSections = setOf<NotifSection?>()
 
@@ -60,6 +62,17 @@ class NodeSpecBuilder(
             if (sectionsFeatureManager.isMediaControlsEnabled()) {
                 root.children.add(NodeSpecImpl(root, mediaContainerController))
             }
+
+            // CobogOS: in the Action Center, cards are grouped by app and not by section.
+            if (appHeadings != null && sectionHeaderVisibilityProvider.sectionHeadersVisible) {
+                appHeadings.build(
+                    notifList,
+                    heading = { root.children.add(NodeSpecImpl(root, it)) },
+                    card = { root.children.add(buildNotifNode(root, it)) },
+                )
+                return@traceSection root
+            }
+            appHeadings?.putAway(notifList)
 
             var currentSection: NotifSection? = null
             val prevSections = mutableSetOf<NotifSection?>()
