@@ -101,9 +101,15 @@ object Cards {
             action.setTextColor(row.context.getColor(AndroidR.color.materialColorOnSurface))
             action.background = row.context.getDrawable(R.drawable.brise_notification_action)
             action.setPaddingRelative(padding, 0, padding, 0)
+            val margins = action.layoutParams as ViewGroup.MarginLayoutParams
+            margins.marginStart = if (index == 0) 0 else gap
             // Android lines up the actions of other notifications with the text, and lets those of an alarm touch the edge.
-            val edge = if (action is EmphasizedNotificationButton) resources.getDimensionPixelSize(BriseR.dimen.brise_space_4) else 0
-            (action.layoutParams as ViewGroup.MarginLayoutParams).marginStart = if (index == 0) edge else gap
+            if (action is EmphasizedNotificationButton) {
+                val edge = resources.getDimensionPixelSize(BriseR.dimen.brise_space_4)
+                if (index == 0) margins.marginStart = edge
+                // Android already keeps 12 dp at the other end, as much as space 3.
+                if (index == actions.childCount - 1) margins.marginEnd = edge - padding
+            }
         }
         (card.findViewById<View>(AndroidR.id.actions_container)?.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
             padding
