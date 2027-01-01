@@ -1287,6 +1287,21 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         return mGuts;
     }
 
+    /** CobogOS: whether it is the band of what arrives, which goes past its own bounds. */
+    private boolean isBand() {
+        return (mPinnedStatus != null && mPinnedStatus.isPinned()) || mHeadsupDisappearRunning;
+    }
+
+    @Override
+    protected boolean movesWhole() { // CobogOS
+        return isBand();
+    }
+
+    private void updateBand() {
+        mBackgroundNormal.setBand(isBand());
+        updateClipping();
+    }
+
     /**
      * Set this notification to be pinned to the top if {@link #isHeadsUp()} is true. By doing this
      * the notification will be rendered on top of the screen.
@@ -1295,6 +1310,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         int intrinsicHeight = getIntrinsicHeight();
         boolean wasAboveShelf = isAboveShelf();
         mPinnedStatus = pinnedStatus;
+        updateBand(); // CobogOS
         if (intrinsicHeight != getIntrinsicHeight()) {
             notifyHeightChanged(/* needsAnimation= */ false, "ENR.setPinnedStatus");
         }
@@ -1863,6 +1879,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
         boolean wasAboveShelf = isAboveShelf();
         boolean changed = headsUpAnimatingAway != mHeadsupDisappearRunning;
         mHeadsupDisappearRunning = headsUpAnimatingAway;
+        updateBand(); // CobogOS
         mPrivateLayout.setHeadsUpAnimatingAway(headsUpAnimatingAway);
         if (changed && mHeadsUpAnimatingAwayListener != null) {
             mHeadsUpAnimatingAwayListener.accept(headsUpAnimatingAway);
@@ -2933,7 +2950,7 @@ public class ExpandableNotificationRow extends ActivatableNotificationView
 
     @Override
     protected boolean shouldClipToActualHeight() {
-        return super.shouldClipToActualHeight() && !mExpandAnimationRunning;
+        return super.shouldClipToActualHeight() && !mExpandAnimationRunning && !isBand(); // CobogOS
     }
 
     @Override

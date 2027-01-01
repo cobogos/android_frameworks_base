@@ -1075,8 +1075,10 @@ public class StackScrollAlgorithm {
                 // Make sure row yTranslation is at at least the HUN yTranslation,
                 // which accounts for AmbientState.stackTopMargin in split-shade.
                 // Once we start opening the shade, we keep the previously calculated translation.
-                childState.setYTranslation(
-                        Math.max(childState.getYTranslation(), headsUpTranslation),
+                // CobogOS: with the shade closed there is one band, and it has one place.
+                childState.setYTranslation(mIsExpanded
+                                ? Math.max(childState.getYTranslation(), headsUpTranslation)
+                                : headsUpTranslation,
                         "StackScrollAlgorithm.updateHeadsUpStates.pinned");
                 childState.height = Math.max(row.getIntrinsicHeight(), childState.height);
                 if (NotificationHeadsUpCycling.isEnabled()) {
@@ -1109,16 +1111,10 @@ public class StackScrollAlgorithm {
             }
             if (row.isHeadsUpAnimatingAway() || isCyclingOut) {
                 if (isCyclingOut) {
-                    // If the two HUNs in the cycling animation have different heights, we need
-                    // an extra y translation to align the animation.
-                    int extraTranslation;
-                    extraTranslation = cyclingInHunHeight >= childState.height
-                            ? cyclingInHunHeight - childState.height : 0;
-                    extraTranslation += mHeadsUpCyclingPadding;
-                    float inSpaceTranslation = Math.max(childState.getYTranslation(),
-                            headsUpTranslation);
-                    childState.setYTranslation(inSpaceTranslation + extraTranslation,
+                    // CobogOS: the band stays where it is, behind the one that takes its place.
+                    childState.setYTranslation(headsUpTranslation,
                             "StackScrollAlgorithm.updateHeadsUpStates.cyclingOut");
+                    childState.setZTranslation(-1f);
                     cyclingInHunHeight = -1;
                 } else if (!ambientState.isDozing()) {
                     boolean shouldHunAppearFromBottom =

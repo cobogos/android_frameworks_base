@@ -5,11 +5,11 @@
 
 package org.cobogos.systemui
 
-import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.android.internal.R as AndroidR
+import com.android.internal.widget.CallLayout
 import com.android.internal.widget.EmphasizedNotificationButton
 import com.android.internal.widget.MessagingLayout
 import com.android.internal.widget.MessagingTextMessage
@@ -61,6 +61,11 @@ object Cards {
         // A notification at the top of the screen has no heading above it.
         val alone = card === row.privateLayout?.headsUpChild || card === row.publicLayout?.headsUpChild
         place(row, card, !alone && isUnderHeading(row))
+        // The icon of a call is at its heading, and has no room over the name.
+        if (card is CallLayout) card.findViewById<View>(AndroidR.id.conversation_icon_container)?.visibility = View.GONE
+        if (!alone) return
+        saidByTheHeading.forEach { id -> card.findViewById<View>(id)?.let { setAway(it, true) } }
+        Band.dress(row, card)
     }
 
     private fun text(row: View, card: View, style: Int, color: Int, vararg ids: Int) =
@@ -95,8 +100,8 @@ object Cards {
         val padding = resources.getDimensionPixelSize(BriseR.dimen.brise_space_3)
         for (index in 0 until actions.childCount) {
             val action = actions.getChildAt(index) as? TextView ?: continue
-            // The answer and hang up of a call keep their colors. The actions of an alarm have none of their own.
-            if (action is EmphasizedNotificationButton && hasOwnColor(action)) continue
+            // Android gives the actions of a call an icon and the colors of a traffic light.
+            (action as? EmphasizedNotificationButton)?.glueIcon(null)
             action.setTextAppearance(row.context, BriseR.style.Brise_Type_Caption)
             action.setTextColor(row.context.getColor(AndroidR.color.materialColorOnSurface))
             action.background = row.context.getDrawable(R.drawable.brise_notification_action)
@@ -114,9 +119,6 @@ object Cards {
         (card.findViewById<View>(AndroidR.id.actions_container)?.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin =
             padding
     }
-
-    private fun hasOwnColor(action: EmphasizedNotificationButton) =
-        Color.alpha(action.buttonBackground?.defaultColor ?: Color.TRANSPARENT) != 0
 
     /** Puts away, or back, what the heading says, and closes the space it leaves. */
     private fun place(row: View, card: View, isUnder: Boolean) {

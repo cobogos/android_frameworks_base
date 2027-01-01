@@ -623,6 +623,11 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
      */
     @VisibleForTesting
     public void updateAppearRect(ClipSide clipSide, int fullWidth, int fullHeight) {
+        if (movesWhole()) { // CobogOS
+            mAppearAnimationTranslation = 0;
+            setOutlineRect(null);
+            return;
+        }
         float interpolatedFraction;
         if (useNonLinearAnimation()) {
             interpolatedFraction = mCurrentAppearInterpolator.getInterpolation(
@@ -662,12 +667,22 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView 
         }
     }
 
+    /** CobogOS: whether it comes and goes by moving alone, and is not cut or faded on the way. */
+    protected boolean movesWhole() {
+        return false;
+    }
+
     private boolean useNonLinearAnimation() {
         return notificationAppearNonlinear() && (!mIsHeadsUpCycling
                 || physicalNotificationMovement());
     }
 
     private void updateAppearAnimationAlpha() {
+        // CobogOS: when one takes the place of another, only what it says appears.
+        if (movesWhole() && !mIsHeadsUpCycling) {
+            setContentAlpha(1.0f);
+            return;
+        }
         updateAppearAnimationContentAlpha(
                 mAppearAnimationFraction,
                 ALPHA_APPEAR_START_FRACTION,

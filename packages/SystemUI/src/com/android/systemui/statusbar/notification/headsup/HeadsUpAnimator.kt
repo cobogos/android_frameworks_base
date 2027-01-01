@@ -48,11 +48,7 @@ class HeadsUpAnimator(context: Context, private val systemBarUtilsProxy: SystemB
             return headsUpAppearHeightBottom + headsUpAppearStartAboveScreen
         }
 
-        if (hasStatusBarChip) {
-            // If this notification is also represented by a chip in the status bar, we don't want
-            // any HUN transitions to obscure that chip.
-            return statusBarHeight - stackTopMargin
-        }
+        // CobogOS: a band covers the status bar, so one with a chip comes from above it too.
 
         // start from or end at the top of the screen
         return -stackTopMargin - headsUpAppearStartAboveScreen

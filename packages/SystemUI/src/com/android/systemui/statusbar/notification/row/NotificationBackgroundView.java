@@ -87,6 +87,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
     // True only if the dismiss button is visible.
     private boolean mDrawDismissButtonCutout = false;
     private boolean mOnKeyguard = true;
+    private boolean mIsBand = false; // CobogOS
 
     public NotificationBackgroundView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -116,8 +117,19 @@ public class NotificationBackgroundView extends View implements Dumpable,
         }
     }
 
+    /** CobogOS: whether it is the band of what arrives, in place of a card. */
+    public void setBand(boolean isBand) {
+        if (isBand == mIsBand) return;
+        mIsBand = isBand;
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
+        if (mIsBand && !mExpandAnimationRunning) { // CobogOS
+            org.cobogos.systemui.Band.paint(canvas, this, getActualHeight());
+            return;
+        }
         float clipTop = Math.max(mClipTopAmount, mTopOverlap);
         int clipBottomAmount = Math.max(mClipBottomAmount, mBottomOverlap);
         if (clipTop + clipBottomAmount < getActualHeight() || mExpandAnimationRunning) {
