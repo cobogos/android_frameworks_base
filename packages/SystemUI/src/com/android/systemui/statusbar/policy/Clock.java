@@ -60,6 +60,8 @@ import com.android.systemui.tuner.TunerService.Tunable;
 
 import lineageos.providers.LineageSettings;
 
+import org.cobogos.systemui.ClockText;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -462,11 +464,11 @@ public class Clock extends TextView implements
                     formatted.delete(magic2, magic2 + 1);
                     formatted.delete(magic1, magic1 + 1);
                 }
-                return formatted;
+                return ClockText.style(formatted); // CobogOS
             }
         }
 
-        return result;
+        return ClockText.style(result); // CobogOS
 
     }
 

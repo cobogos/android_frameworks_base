@@ -69,6 +69,7 @@ import com.android.systemui.statusbar.pipeline.battery.shared.ui.PathSpec
 import com.android.systemui.statusbar.pipeline.battery.ui.viewmodel.BatteryViewModel
 import kotlin.math.ceil
 import kotlin.math.roundToInt
+import org.cobogos.systemui.StatusBattery
 
 /**
  * Draws a battery directly on to a [Canvas]. The canvas is scaled to fill its container, and the
@@ -215,6 +216,11 @@ fun BatteryLayout(
     modifier: Modifier,
     contentDescription: String = "",
 ) {
+    // CobogOS: the battery of Brise, unless another style was chosen.
+    if (iconStyleProvider() == BatteryRepository.ICON_STYLE_DEFAULT) {
+        StatusBattery(attribution, levelProvider, glyphsProvider, isFullProvider, colorsProvider, modifier, contentDescription)
+        return
+    }
     Layout(
         content = {
             val iconStyle = iconStyleProvider()
