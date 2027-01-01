@@ -20,6 +20,9 @@ import android.view.View
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -29,11 +32,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.PlatformTheme
@@ -43,18 +46,18 @@ import com.android.systemui.haptics.slider.compose.ui.SliderHapticsViewModel
 import com.android.systemui.res.R
 import com.android.systemui.volume.dialog.domain.interactor.ExpandedAudioTileDetailsFeatureInteractor
 import com.android.systemui.volume.dialog.sliders.dagger.VolumeDialogSliderScope
-import com.android.systemui.volume.dialog.sliders.ui.compose.SliderTrack
 import com.android.systemui.volume.dialog.sliders.ui.viewmodel.VolumeDialogOverscrollViewModel
 import com.android.systemui.volume.dialog.sliders.ui.viewmodel.VolumeDialogSliderViewModel
 import com.android.systemui.volume.haptics.ui.VolumeHapticsConfigsProvider
 import com.android.systemui.volume.ui.compose.slider.AccessibilityParams
 import com.android.systemui.volume.ui.compose.slider.Haptics
 import com.android.systemui.volume.ui.compose.slider.Slider
-import com.android.systemui.volume.ui.compose.slider.SliderIcon
 import javax.inject.Inject
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
+import org.cobogos.systemui.VolumeThumb
+import org.cobogos.systemui.VolumeTrack
 
 @VolumeDialogSliderScope
 class VolumeDialogSliderViewBinder
@@ -134,6 +137,14 @@ private fun VolumeDialogSlider(
         }
     }
 
+    val icon: @Composable () -> Unit = {
+        Icon(
+            icon = sliderStateModel.icon,
+            tint = null,
+            modifier = Modifier.size(dimensions.iconSize),
+        )
+    }
+    val slider: @Composable (Modifier) -> Unit = { fill ->
     Slider(
         value = sliderStateModel.value,
         valueRange = sliderStateModel.valueRange,
@@ -164,51 +175,11 @@ private fun VolumeDialogSlider(
                     },
             ),
         stepDistance = 1f,
-        track = { sliderState ->
-            SliderTrack(
-                sliderState,
-                colors = colors,
-                isEnabled = !sliderStateModel.isDisabled,
-                isVertical = isVolumeDialogVertical,
-                activeTrackEndIcon = { iconsState ->
-                    SliderIcon(
-                        icon = {
-                            Icon(
-                                icon = sliderStateModel.icon,
-                                tint = null,
-                                modifier = Modifier.size(dimensions.iconSize),
-                            )
-                        },
-                        isVisible = !iconsState.isInactiveTrackEndIconVisible,
-                    )
-                },
-                inactiveTrackEndIcon = { iconsState ->
-                    SliderIcon(
-                        icon = {
-                            Icon(
-                                icon = sliderStateModel.icon,
-                                tint = null,
-                                modifier = Modifier.size(dimensions.iconSize),
-                            )
-                        },
-                        isVisible = iconsState.isInactiveTrackEndIconVisible,
-                    )
-                },
-                trackSize = dimensions.trackSize,
-            )
-        },
-        thumb = { sliderState, interactions ->
-            SliderDefaults.Thumb(
-                sliderState = sliderState,
-                interactionSource = interactions,
-                enabled = !sliderStateModel.isDisabled,
-                colors = colors,
-                thumbSize = DpSize(dimensions.thumbWidth, dimensions.thumbHeight),
-            )
-        },
+        track = { VolumeTrack(isVolumeDialogVertical) },
+        thumb = { _, _ -> VolumeThumb() },
         accessibilityParams = AccessibilityParams(contentDescription = sliderStateModel.label),
         modifier =
-            modifier.pointerInput(Unit) {
+            fill.pointerInput(Unit) {
                 coroutineScope {
                     val currentContext = currentCoroutineContext()
                     awaitPointerEventScope {
@@ -219,6 +190,19 @@ private fun VolumeDialogSlider(
                 }
             },
     )
+    }
+    // The icon is beside the track, as in the brightness of the Action Center, not inside it.
+    if (isVolumeDialogVertical) {
+        Column(modifier, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+            slider(Modifier.weight(1f))
+            icon()
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            icon()
+            slider(Modifier.weight(1f))
+        }
+    }
 }
 
 data class VolumeSliderDimensions(
