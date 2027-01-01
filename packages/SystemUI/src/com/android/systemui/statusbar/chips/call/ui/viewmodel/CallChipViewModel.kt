@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import org.cobogos.systemui.CallLabel
 
 /** View model for the ongoing phone call chip shown in the status bar. */
 @SysUISingleton
@@ -223,7 +224,7 @@ constructor(
                 newState.startTimeMs <= 0L -> {
                     // If the start time is invalid, don't show a timer and show just an icon.
                     // See b/192379214.
-                    OngoingActivityChipModel.Content.IconOnly
+                    CallLabel.content(newState.caller, timer = null) // CobogOS
                 }
                 headsUpState.isShowingHeadsUpFromChipTap(
                     notificationKey = newState.notificationKey
@@ -237,12 +238,15 @@ constructor(
                     val startTimeInElapsedRealtime =
                         newState.startTimeMs - systemClock.currentTimeMillis() +
                             systemClock.elapsedRealtime()
-                    OngoingActivityChipModel.Content.Timer(
-                        value =
-                            Chronometer.Running(
-                                EventTime.ElapsedRealtime(startTimeInElapsedRealtime)
-                            ),
-                        timeSource = systemClock,
+                    CallLabel.content( // CobogOS
+                        newState.caller,
+                        OngoingActivityChipModel.Content.Timer(
+                            value =
+                                Chronometer.Running(
+                                    EventTime.ElapsedRealtime(startTimeInElapsedRealtime)
+                                ),
+                            timeSource = systemClock,
+                        ),
                     )
                 }
             }

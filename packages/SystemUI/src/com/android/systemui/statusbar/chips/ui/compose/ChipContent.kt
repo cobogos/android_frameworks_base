@@ -40,6 +40,8 @@ import com.android.systemui.statusbar.chips.ui.viewmodel.rememberTimeRemainingSt
 import com.android.systemui.statusbar.chips.ui.viewmodel.toFormatter
 import java.text.NumberFormat
 import java.util.Locale
+import org.cobogos.systemui.Name
+import org.cobogos.systemui.WithName
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -82,6 +84,7 @@ fun ChipContent(
                     timeSource = viewModel.timeSource,
                 )
             timerState.currentTimeText?.let { text ->
+                WithName(viewModel.name, textStyle, textColor, maxTextWidth) { // CobogOS
                 Text(
                     text = text,
                     style = textStyle,
@@ -99,6 +102,7 @@ fun ChipContent(
                             )
                             .neverDecreaseWidth(density, locale, text.length),
                 )
+                }
             }
         }
 
@@ -116,7 +120,9 @@ fun ChipContent(
 
         is OngoingActivityChipModel.Content.Text -> {
             val text = viewModel.text
-            if (text.isNotBlank()) {
+            if (viewModel.canBeCut) { // CobogOS
+                Name(text, textStyle, textColor, maxTextWidth, modifier.padding(end = endPadding))
+            } else if (text.isNotBlank()) {
                 Text(
                     text = text,
                     color = textColor,

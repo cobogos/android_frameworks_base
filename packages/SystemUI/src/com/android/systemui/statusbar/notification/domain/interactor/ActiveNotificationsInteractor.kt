@@ -97,7 +97,8 @@ constructor(
                     .filter { it.isOngoingCallNotification() }
                     // Once a call has started, its `whenTime` should stay the same, so we can use
                     // it as a stable sort value.
-                    .minByOrNull { it.whenTime }
+                    // CobogOS: the call being spoken comes before one that arrives.
+                    .minWithOrNull(compareBy({ it.callType != CallType.Ongoing }, { it.whenTime }))
             }
             .distinctUntilChanged()
             .flowOn(backgroundDispatcher)
@@ -172,6 +173,8 @@ constructor(
     }
 
     companion object {
-        fun ActiveNotificationModel.isOngoingCallNotification() = this.callType == CallType.Ongoing
+        // CobogOS: a call put away before it is answered keeps a label too, which leads back to it.
+        fun ActiveNotificationModel.isOngoingCallNotification() =
+            this.callType == CallType.Ongoing || this.callType == CallType.Incoming
     }
 }

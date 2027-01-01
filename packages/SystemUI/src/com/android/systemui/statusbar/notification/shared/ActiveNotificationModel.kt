@@ -109,6 +109,8 @@ data class ActiveNotificationModel(
     val isScreenShareNotification: Boolean,
     /** The visual style of the notification, containing additional data relevant to that style. */
     val style: NotifStyle?,
+    /** CobogOS: who a call is with, when this is the notification of one. */
+    val caller: String? = null,
 ) : ActiveNotificationEntryModel() {
     companion object {
         private const val TAG = "ActiveNotificationEntryModel"

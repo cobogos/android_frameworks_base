@@ -63,6 +63,8 @@ sealed interface OngoingCallModel {
         val isAppVisible: Boolean,
         val notificationInstanceId: InstanceId?,
         val packageName: String,
+        /** CobogOS: who the call is with. */
+        val caller: String? = null,
     ) : OngoingCallModel {
         override fun logString(): String {
             return "InCall(notifKey=$notificationKey " +

@@ -123,6 +123,7 @@ constructor(
             isAppVisible = isVisible,
             notificationInstanceId = model.instanceId,
             packageName = model.packageName,
+            caller = model.caller, // CobogOS
         )
     }
 

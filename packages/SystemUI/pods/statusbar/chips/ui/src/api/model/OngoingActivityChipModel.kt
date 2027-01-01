@@ -136,6 +136,9 @@ sealed class OngoingActivityChipModel {
              * Compose version of the chips.
              */
             val timeSource: SystemClock,
+
+            /** CobogOS: who the call is with, shown before the time. */
+            val name: String? = null,
         ) : Content() {
             override val logName = "Timer(value=$value format=$format)"
 
@@ -188,7 +191,8 @@ sealed class OngoingActivityChipModel {
         }
 
         /** This chip shows the specified [text] in the chip. */
-        data class Text(val text: String) : Content() {
+        // CobogOS: [canBeCut] shows the start of a text that does not fit, in place of none of it.
+        data class Text(val text: String, val canBeCut: Boolean = false) : Content() {
             override val logName = "Text($text)"
         }
 

@@ -62,6 +62,7 @@ import com.android.systemui.statusbar.chips.StatusBarChipsReturnAnimations
 import com.android.systemui.statusbar.chips.ui.model.ColorsModel
 import com.android.systemui.statusbar.chips.ui.model.OngoingActivityChipModel
 import com.android.systemui.statusbar.notification.icon.ui.viewbinder.NotificationIconContainerViewBinder
+import org.cobogos.systemui.InDirectionOfLanguage
 
 @Composable
 fun OngoingActivityChip(
@@ -158,7 +159,8 @@ fun OngoingActivityChip(
         defaultMinSize = false,
         transitionControllerFactory = model.transitionManager?.controllerFactory,
     ) {
-        ChipBody(model, iconViewStore, minWidth = minWidth)
+        // CobogOS: the status bar is mirrored to have the clock at its end. What a label says is not.
+        InDirectionOfLanguage { ChipBody(model, iconViewStore, minWidth = minWidth) }
     }
 }
 

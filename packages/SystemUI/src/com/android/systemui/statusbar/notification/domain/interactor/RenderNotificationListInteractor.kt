@@ -51,6 +51,7 @@ import com.android.systemui.statusbar.notification.shared.CallType
 import com.android.systemui.statusbar.notification.shared.NotifStyle
 import javax.inject.Inject
 import kotlinx.coroutines.flow.update
+import org.cobogos.systemui.CallLabel
 
 /**
  * Logic for passing information from the
@@ -224,6 +225,7 @@ private class ActiveNotificationsStoreBuilder(
             requestedPromotion = sbn.notification.isRequestPromotedOngoing,
             isScreenShareNotification = sbn.notification.isScreenShareNotification(),
             notifStyle = notifStyle(sbn.notification),
+            caller = CallLabel.caller(sbn.notification), // CobogOS
         )
     }
 }
@@ -260,6 +262,7 @@ private fun ActiveNotificationsStore.createOrReuseNotif(
     requestedPromotion: Boolean,
     isScreenShareNotification: Boolean,
     notifStyle: NotifStyle?,
+    caller: String?,
 ): ActiveNotificationModel {
     return individuals[key]?.takeIf {
         it.isCurrent(
@@ -290,6 +293,7 @@ private fun ActiveNotificationsStore.createOrReuseNotif(
             requestedPromotion = requestedPromotion,
             isScreenShareNotification = isScreenShareNotification,
             style = notifStyle,
+            caller = caller,
         )
     }
         ?: ActiveNotificationModel(
@@ -320,6 +324,7 @@ private fun ActiveNotificationsStore.createOrReuseNotif(
             requestedPromotion = requestedPromotion,
             isScreenShareNotification = isScreenShareNotification,
             style = notifStyle,
+            caller = caller,
         )
 }
 
@@ -351,6 +356,7 @@ private fun ActiveNotificationModel.isCurrent(
     requestedPromotion: Boolean,
     isScreenShareNotification: Boolean,
     style: NotifStyle?,
+    caller: String?,
 ): Boolean {
     return when {
         key != this.key -> false
@@ -382,6 +388,7 @@ private fun ActiveNotificationModel.isCurrent(
         requestedPromotion != this.requestedPromotion -> false
         isScreenShareNotification != this.isScreenShareNotification -> false
         style != this.style -> false
+        caller != this.caller -> false
         else -> true
     }
 }
