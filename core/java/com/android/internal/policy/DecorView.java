@@ -1343,11 +1343,22 @@ public class DecorView extends FrameLayout implements RootViewSurfaceTaker, Wind
     }
 
     private int calculateNavigationBarColor(@Appearance int appearance) {
-        return calculateBarColor(mWindow.getAttributes().flags, FLAG_TRANSLUCENT_NAVIGATION,
+        final boolean ensuresContrast = mWindow.mEnsureNavigationBarContrastWhenTransparent
+                && (mLastSuppressScrimTypes & WindowInsets.Type.navigationBars()) == 0;
+        final int flags = mWindow.getAttributes().flags;
+        if (ensuresContrast && (flags & FLAG_TRANSLUCENT_NAVIGATION) == 0
+                && (flags & FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS) != 0) {
+            // CobogOS: what scrolls under the buttons is not seen through them.
+            if (Color.alpha(mWindow.mNavigationBarColor) != 0) {
+                return mWindow.mNavigationBarColor | 0xff000000;
+            }
+            return getContext().getColor((appearance & APPEARANCE_LIGHT_NAVIGATION_BARS) != 0
+                    ? R.color.system_background_light : R.color.system_background_dark);
+        }
+        return calculateBarColor(flags, FLAG_TRANSLUCENT_NAVIGATION,
                 mSemiTransparentBarColor, mWindow.mNavigationBarColor,
                 appearance, APPEARANCE_LIGHT_NAVIGATION_BARS,
-                mWindow.mEnsureNavigationBarContrastWhenTransparent
-                        && (mLastSuppressScrimTypes & WindowInsets.Type.navigationBars()) == 0,
+                ensuresContrast,
                 mWindow.mEdgeToEdgeEnforced);
     }
 
