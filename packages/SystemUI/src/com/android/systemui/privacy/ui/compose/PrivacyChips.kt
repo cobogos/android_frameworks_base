@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.android.systemui.privacy.PrivacyType
@@ -114,7 +115,10 @@ private object PrivacyChips {
     object Colors {
         val locationBackground = Color(0xff4e8ff8)
         val locationIcon = Color(0xff001945)
-        val otherTypesBackground = Color(0xff3ddc84)
-        val otherTypesIcon = Color(0xff00522b)
+        // CobogOS: the Accent, as in the status bar.
+        val otherTypesBackground: Color
+            @Composable get() = colorResource(android.R.color.system_primary_container_dark)
+        val otherTypesIcon: Color
+            @Composable get() = colorResource(android.R.color.system_on_primary_container_dark)
     }
 }

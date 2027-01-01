@@ -24,7 +24,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.annotation.VisibleForTesting
-import com.android.settingslib.Utils
 import com.android.systemui.Flags
 import com.android.systemui.res.R
 
@@ -131,8 +130,7 @@ constructor(
         iconMargin =
             context.resources.getDimensionPixelSize(R.dimen.ongoing_appops_chip_icon_margin)
         iconSize = context.resources.getDimensionPixelSize(R.dimen.ongoing_appops_chip_icon_size)
-        iconColor =
-            Utils.getColorAttrDefaultColor(context, com.android.internal.R.attr.colorPrimary)
+        iconColor = context.getColor(android.R.color.system_on_primary_container_dark) // CobogOS
 
         val height = context.resources.getDimensionPixelSize(R.dimen.ongoing_appops_chip_height)
         val padding =
