@@ -20,12 +20,8 @@ import static android.view.Display.DEFAULT_DISPLAY;
 import static android.view.Display.INVALID_DISPLAY;
 
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
-import static com.android.wm.shell.Flags.enableTaskbarOnPhones;
 
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeFalse;
-import static org.junit.Assume.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -158,8 +154,6 @@ public class NavigationBarControllerImplTest extends SysuiTestCase {
 
     @Test
     public void testCreateNavigationBarsIncludeDefaultTrue() {
-        assumeFalse(enableTaskbarOnPhones());
-
         // Large screens may be using taskbar and the logic is different
         mNavigationBarController.mIsLargeScreen = false;
         mNavigationBarController.mIsPhone = true;
@@ -306,35 +300,15 @@ public class NavigationBarControllerImplTest extends SysuiTestCase {
         verify(mCommandQueue, never()).addCallback(any(TaskbarDelegate.class));
     }
 
+    /** CobogOS: Home draws no taskbar, so the navigation bar is the one of SystemUI on every screen. */
     @Test
-    public void testShouldRenderTaskbar_taskbarNotRenderedOnPhone() {
-        assumeFalse(enableTaskbarOnPhones());
-
-        mNavigationBarController.mIsLargeScreen = false;
-        mNavigationBarController.mIsPhone = true;
-        assertFalse(mNavigationBarController.supportsTaskbar());
-    }
-
-    @Test
-    public void testShouldRenderTaskbar_taskbarRenderedOnPhone() {
-        assumeTrue(enableTaskbarOnPhones());
-
-        mNavigationBarController.mIsLargeScreen = false;
-        mNavigationBarController.mIsPhone = true;
-        assertTrue(mNavigationBarController.supportsTaskbar());
-    }
-
-    @Test
-    public void testShouldRenderTaskbar_taskbarRenderedOnTabletOrUnfolded() {
-        mNavigationBarController.mIsLargeScreen = true;
-        mNavigationBarController.mIsPhone = false;
-        assertTrue(mNavigationBarController.supportsTaskbar());
-    }
-
-    @Test
-    public void testShouldRenderTaskbar_taskbarRenderedInFoldedState() {
-        mNavigationBarController.mIsLargeScreen = false;
-        mNavigationBarController.mIsPhone = false;
-        assertTrue(mNavigationBarController.supportsTaskbar());
+    public void testSupportsTaskbar_neverWithHome() {
+        for (boolean large : new boolean[] {false, true}) {
+            for (boolean phone : new boolean[] {false, true}) {
+                mNavigationBarController.mIsLargeScreen = large;
+                mNavigationBarController.mIsPhone = phone;
+                assertFalse(mNavigationBarController.supportsTaskbar());
+            }
+        }
     }
 }
