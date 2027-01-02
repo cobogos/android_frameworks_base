@@ -17,12 +17,10 @@
 package com.android.keyguard;
 
 import static com.android.systemui.flags.Flags.LOCKSCREEN_ENABLE_LANDSCAPE;
-import static com.android.systemui.util.kotlin.JavaAdapterKt.collectFlow;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.text.Editable;
@@ -33,7 +31,6 @@ import android.text.method.TextKeyListener;
 import android.uilatencystats.UiLatencyStatsManager;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewGroup.MarginLayoutParams;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodInfo;
@@ -47,7 +44,6 @@ import com.android.internal.util.LatencyTracker;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.keyguard.KeyguardSecurityModel.SecurityMode;
 import com.android.keyguard.domain.interactor.KeyguardKeyboardInteractor;
-import com.android.systemui.Flags;
 import com.android.systemui.bouncer.ui.helper.BouncerHapticPlayer;
 import com.android.systemui.classifier.FalsingCollector;
 import com.android.systemui.dagger.qualifiers.Main;
@@ -58,13 +54,15 @@ import com.android.systemui.user.domain.interactor.SelectedUserInteractor;
 import com.android.systemui.util.concurrency.DelayableExecutor;
 import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
+import org.cobogos.systemui.Unlock;
+
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
 public class KeyguardPasswordViewController
         extends KeyguardAbsKeyInputViewController<KeyguardPasswordView> {
 
-    private final KeyguardKeyboardInteractor mKeyguardKeyboardInteractor;
     private final KeyguardSecurityCallback mKeyguardSecurityCallback;
     private final DevicePostureController mPostureController;
     private final DevicePostureController.Callback mPostureCallback = posture ->
@@ -73,8 +71,6 @@ public class KeyguardPasswordViewController
     private final DelayableExecutor mMainExecutor;
     private final KeyguardViewController mKeyguardViewController;
     private final boolean mShowImeAtScreenOn;
-    private Drawable mDefaultPasswordFieldBackground;
-    private Drawable mFocusedPasswordFieldBackground;
     private EditText mPasswordEntry;
     private ImageView mSwitchImeButton;
     private boolean mPaused;
@@ -154,15 +150,11 @@ public class KeyguardPasswordViewController
         mPostureController = postureController;
         mMainExecutor = mainExecutor;
         mKeyguardViewController = keyguardViewController;
-        mKeyguardKeyboardInteractor = keyguardKeyboardInteractor;
         if (featureFlags.isEnabled(LOCKSCREEN_ENABLE_LANDSCAPE)) {
             view.setIsLockScreenLandscapeEnabled();
         }
         mShowImeAtScreenOn = resources.getBoolean(R.bool.kg_show_ime_at_screen_on);
         mPasswordEntry = mView.findViewById(mView.getPasswordTextViewId());
-        mDefaultPasswordFieldBackground = mPasswordEntry.getBackground();
-        mFocusedPasswordFieldBackground = getResources().getDrawable(
-                R.drawable.bouncer_password_view_background);
         mSwitchImeButton = mView.findViewById(R.id.switch_ime_button);
     }
 
@@ -232,26 +224,19 @@ public class KeyguardPasswordViewController
         // If there's more than one IME, enable the IME switcher button
         updateSwitchImeButton();
 
-        if (Flags.pinInputFieldStyledFocusState()) {
-            collectFlow(mPasswordEntry,
-                    mKeyguardKeyboardInteractor.isAnyKeyboardConnected(),
-                    this::setPasswordFieldFocusBackground);
-
-            ViewGroup.LayoutParams layoutParams = mPasswordEntry.getLayoutParams();
-            layoutParams.height = (int) getResources()
-                    .getDimension(R.dimen.keyguard_password_field_height);
-            layoutParams.width = (int) getResources()
-                    .getDimension(R.dimen.keyguard_password_field_width);
-        }
-
+        View open = mView.findViewById(R.id.brise_unlock_open);
+        open.setOnClickListener(v -> verifyPasswordAndUnlock());
+        open.setOnTouchListener((v, event) -> {
+            Unlock.pressControl(v, event);
+            return false;
+        });
     }
 
-    private void setPasswordFieldFocusBackground(boolean isAnyKeyboardConnected) {
-        if (isAnyKeyboardConnected) {
-            mPasswordEntry.setBackground(mFocusedPasswordFieldBackground);
-        } else {
-            mPasswordEntry.setBackground(mDefaultPasswordFieldBackground);
-        }
+    /** CobogOS: while it waits there is nothing to type. */
+    @Override
+    protected void handleAttemptLockout(Duration lockoutEndTime) {
+        super.handleAttemptLockout(lockoutEndTime);
+        mView.hideKeyboard();
     }
 
     @Override
@@ -293,7 +278,7 @@ public class KeyguardPasswordViewController
     }
 
     private void showInput() {
-        if (!mKeyguardViewController.isBouncerShowing()) {
+        if (!mKeyguardViewController.isBouncerShowing() || mLockedOut) {
             return;
         }
 

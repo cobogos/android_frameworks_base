@@ -13,4 +13,5 @@
     <item type="id" name="brise_unlock_heading" />
     <item type="id" name="brise_unlock_entry" />
     <item type="id" name="brise_unlock_wait" />
+    <item type="id" name="brise_unlock_open" />
 </resources>
