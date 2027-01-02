@@ -173,14 +173,8 @@ constructor(
         }
     }
 
-    private fun showUnlockedRipple() {
-        notificationShadeWindowController.setForcePluginOpen(true, this)
-
-        mView.startUnlockedRipple(
-            /* end runnable */
-            Runnable { notificationShadeWindowController.setForcePluginOpen(false, this) }
-        )
-    }
+    /** CobogOS: nothing spreads from the sensor. Its block takes the Accent (SensorBlock). */
+    private fun showUnlockedRipple() {}
 
     fun updateSensorLocation() {
         fingerprintSensorLocation = authController.fingerprintSensorLocation
@@ -193,13 +187,8 @@ constructor(
         )
     }
 
-    private fun showDwellRipple() {
-        updateSensorLocation()
-        fingerprintSensorLocation?.let {
-            mView.setFingerprintSensorLocation(it, udfpsRadius)
-            mView.startDwellRipple(statusBarStateController.isDozing)
-        }
-    }
+    /** CobogOS: nothing spreads under the finger either. */
+    private fun showDwellRipple() {}
 
     private val keyguardUpdateMonitorCallback =
         object : KeyguardUpdateMonitorCallback() {
