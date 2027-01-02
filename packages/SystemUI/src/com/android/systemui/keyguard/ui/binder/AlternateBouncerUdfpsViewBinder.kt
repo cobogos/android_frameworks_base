@@ -17,7 +17,6 @@
 
 package com.android.systemui.keyguard.ui.binder
 
-import android.content.res.ColorStateList
 import android.view.View
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +25,7 @@ import com.android.systemui.keyguard.ui.view.DeviceEntryIconView
 import com.android.systemui.keyguard.ui.viewmodel.AlternateBouncerUdfpsIconViewModel
 import com.android.systemui.lifecycle.repeatWhenAttached
 import com.android.systemui.scene.shared.flag.SceneContainerFlag
+import org.cobogos.systemui.SensorBlock
 
 object AlternateBouncerUdfpsViewBinder {
 
@@ -65,13 +65,7 @@ object AlternateBouncerUdfpsViewBinder {
                         view.getIconState(fgViewModel.type, fgViewModel.useAodVariant),
                         /* merge */ false,
                     )
-                    fgIconView.imageTintList = ColorStateList.valueOf(fgViewModel.tint)
-                    fgIconView.setPadding(
-                        fgViewModel.padding,
-                        fgViewModel.padding,
-                        fgViewModel.padding,
-                        fgViewModel.padding,
-                    )
+                    SensorBlock.paint(view, fgViewModel.type)
                 }
             }
         }
@@ -79,11 +73,6 @@ object AlternateBouncerUdfpsViewBinder {
         bgView.visibility = View.VISIBLE
         bgView.repeatWhenAttached {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch("$TAG#viewModel.bgColor") {
-                    viewModel.bgColor.collect { color ->
-                        bgView.imageTintList = ColorStateList.valueOf(color)
-                    }
-                }
                 launch("$TAG#viewModel.bgAlpha") {
                     viewModel.bgAlpha.collect { alpha -> bgView.alpha = alpha }
                 }

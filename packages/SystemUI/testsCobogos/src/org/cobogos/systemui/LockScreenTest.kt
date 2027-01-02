@@ -52,4 +52,11 @@ class LockScreenTest {
     fun theTimeHasNoDayPeriod() {
         assertEquals(listOf("h:mm", "h:mm", "h:mm"), listOf("h:mm a", "h:mm\u202fa", "a h:mm").map(::withoutDayPeriod))
     }
+
+    @Test
+    fun gives_a_block_only_to_a_sensor_under_the_glass_or_to_a_face() {
+        assertEquals(Sensor.NONE, sensorOf(underGlass = false, face = false))
+        assertEquals(Sensor.FACE, sensorOf(underGlass = false, face = true))
+        assertEquals(Sensor.UNDER_GLASS, sensorOf(underGlass = true, face = true))
+    }
 }

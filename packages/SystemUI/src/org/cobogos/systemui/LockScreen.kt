@@ -34,8 +34,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.android.app.tracing.coroutines.launchTraced as launch
 import com.android.systemui.dagger.qualifiers.Background
 import com.android.systemui.deviceentry.domain.interactor.DeviceEntryUdfpsInteractor
+import com.android.systemui.keyguard.data.repository.BiometricSettingsRepository
+import com.android.systemui.keyguard.domain.interactor.KeyguardBlueprintInteractor
 import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor
 import com.android.systemui.keyguard.shared.model.KeyguardSection
+import com.android.systemui.keyguard.ui.view.DeviceEntryIconView
 import com.android.systemui.lifecycle.repeatWhenAttached
 import com.android.systemui.res.R
 import com.android.systemui.settings.UserTracker
@@ -52,6 +55,7 @@ import java.util.function.Consumer
 import javax.inject.Inject
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import org.cobogos.brise.resources.R as BriseR
 
@@ -96,6 +100,8 @@ constructor(
     private val visibility: Lazy<KeyguardNotificationVisibilityProvider>,
     private val keyguard: KeyguardInteractor,
     private val underGlass: DeviceEntryUdfpsInteractor,
+    private val biometrics: BiometricSettingsRepository,
+    private val blueprint: Lazy<KeyguardBlueprintInteractor>,
     private val user: UserTracker,
     private val privacy: Lazy<NotificationLockscreenUserManager>,
     @Background private val background: Handler,
@@ -152,6 +158,16 @@ constructor(
                 launch("LockScreenSection#finger") {
                     keyguard.keyguardTranslationY.collect { moved -> follow(constraintLayout, words, moved) }
                 }
+                // A face enrolled, or taken away, gives the block its place or takes it.
+                launch("LockScreenSection#face") {
+                    biometrics.isFaceAuthEnrolledAndEnabled.collect {
+                        constraintLayout.findViewById<DeviceEntryIconView>(R.id.device_entry_icon_view)
+                            ?.let { view -> SensorBlock.show(view, sensor()) }
+                    }
+                }
+                launch("LockScreenSection#place") {
+                    biometrics.isFaceAuthEnrolledAndEnabled.drop(1).collect { blueprint.get().refreshBlueprint() }
+                }
                 // Read when the screen turns on, and kept up to date only while it is.
                 launch("LockScreenSection#event") {
                     keyguard.dozeAmount.map { it < 1f }.distinctUntilChanged().collect { event.follow(it) }
@@ -179,6 +195,8 @@ constructor(
         root.findViewById<View>(R.id.keyguard_indication_area)?.translationY = finger
     }
 
+    private fun sensor() = sensorOf(underGlass.isUdfpsSupported.value, biometrics.isFaceAuthEnrolledAndEnabled.value)
+
     override fun applyConstraints(constraintSet: ConstraintSet) {
         val side = context.resources.getDimensionPixelSize(BriseR.dimen.brise_space_6)
         val below = context.resources.getDimensionPixelSize(BriseR.dimen.brise_space_8)
@@ -187,16 +205,26 @@ constructor(
             constrainHeight(R.id.brise_lock_words, WRAP_CONTENT)
             connect(R.id.brise_lock_words, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START, side)
             connect(R.id.brise_lock_words, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END, side)
-            val sensor = underGlass.isUdfpsSupported.value
+            val sensor = sensor()
             connect(
                 R.id.brise_lock_words,
                 ConstraintSet.BOTTOM,
-                if (sensor) R.id.device_entry_icon_view else R.id.keyguard_indication_area,
+                if (sensor != Sensor.NONE) R.id.device_entry_icon_view else R.id.keyguard_indication_area,
                 ConstraintSet.TOP,
                 below,
             )
-            // The lock of Android says nothing here. Where the sensor is under the glass, it shows the place.
-            if (!sensor) setVisibility(R.id.device_entry_icon_view, View.GONE)
+            val block = R.id.device_entry_icon_view
+            setVisibility(block, if (sensor == Sensor.NONE) View.GONE else View.VISIBLE)
+            if (sensor == Sensor.FACE) {
+                val size = context.resources.getDimensionPixelSize(R.dimen.brise_lock_sensor)
+                val over = context.resources.getDimensionPixelSize(BriseR.dimen.brise_space_3)
+                clear(block)
+                constrainWidth(block, size)
+                constrainHeight(block, size)
+                connect(block, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START)
+                connect(block, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END)
+                connect(block, ConstraintSet.BOTTOM, R.id.keyguard_indication_area, ConstraintSet.TOP, over)
+            }
         }
     }
 

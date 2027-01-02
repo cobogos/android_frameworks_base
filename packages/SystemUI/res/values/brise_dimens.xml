@@ -6,4 +6,6 @@
     <dimen name="brise_unlock_key">64dp</dimen>
     <!-- The seconds to wait are Display at one and a half times its size. -->
     <dimen name="brise_unlock_wait_size">90sp</dimen>
+    <!-- The block of the face is one and a half touch targets, as in the prototype. -->
+    <dimen name="brise_lock_sensor">72dp</dimen>
 </resources>

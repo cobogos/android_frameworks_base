@@ -18,21 +18,16 @@
 package com.android.systemui.keyguard.ui.binder
 
 import android.annotation.SuppressLint
-import android.content.res.ColorStateList
 import android.util.Log
 import android.util.StateSet
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.core.view.doOnDetach
 import androidx.core.view.isInvisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.app.tracing.coroutines.launchTraced as launch
-import com.android.internal.graphics.drawable.BackgroundBlurDrawable
 import com.android.systemui.Flags
-import com.android.systemui.Flags.enableLockscreenBlur
 import com.android.systemui.common.ui.view.TouchHandlingView
 import com.android.systemui.keyguard.ui.view.DeviceEntryIconView
 import com.android.systemui.keyguard.ui.viewmodel.DeviceEntryBackgroundViewModel
@@ -46,10 +41,10 @@ import com.android.systemui.util.kotlin.DisposableHandles
 import com.android.systemui.window.domain.interactor.WindowRootViewBlurInteractor
 import com.google.android.msdl.data.model.MSDLToken
 import com.google.android.msdl.domain.MSDLPlayer
-import kotlin.math.min
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DisposableHandle
+import org.cobogos.systemui.SensorBlock
 
 object DeviceEntryIconViewBinder {
     private const val TAG = "DeviceEntryIconViewBinder"
@@ -101,49 +96,14 @@ object DeviceEntryIconViewBinder {
                     }
                 }
             }
-        val layoutChangeListener =
-            View.OnLayoutChangeListener {
-                v,
-                left,
-                top,
-                right,
-                bottom,
-                oldLeft,
-                oldTop,
-                oldRight,
-                oldBottom ->
-                val width = right - left
-                val height = bottom - top
-                if (height <= 0 || width <= 0) {
-                    return@OnLayoutChangeListener
-                }
-                if (height == oldBottom - oldTop && width == oldLeft - oldRight) {
-                    return@OnLayoutChangeListener
-                }
-                v?.background?.let {
-                    if (it is BackgroundBlurDrawable) {
-                        it.setCornerRadius(min(height, width).toFloat() / 2f)
-                    }
-                }
-            }
 
         disposables +=
             view.repeatWhenAttached(mainImmediateDispatcher) {
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
-                    launch("$TAG#viewModel.useBackgroundProtection") {
-                        viewModel.useBackgroundProtection.collect { useBackgroundProtection ->
-                            if (useBackgroundProtection) {
-                                bgView.visibility = View.VISIBLE
-                            } else {
-                                bgView.visibility = View.GONE
-                            }
-                        }
-                    }
                     launch("$TAG#viewModel.burnInOffsets") {
                         viewModel.burnInOffsets.collect { burnInOffsets ->
                             view.translationX = burnInOffsets.x.toFloat()
                             view.translationY = burnInOffsets.y.toFloat()
-                            view.aodFpDrawable.progress = burnInOffsets.progress
                         }
                     }
 
@@ -253,14 +213,7 @@ object DeviceEntryIconViewBinder {
                                         viewModel.type.contentDescriptionResId
                                     )
                             }
-                            fgIconView.imageTintList =
-                                ColorStateList.valueOf(overrideColor?.toArgb() ?: viewModel.tint)
-                            fgIconView.setPadding(
-                                viewModel.padding,
-                                viewModel.padding,
-                                viewModel.padding,
-                                viewModel.padding,
-                            )
+                            SensorBlock.paint(view, viewModel.type)
                             // Set image state at the end after updating other view state. This
                             // method forces the ImageView to recompute the bounds of the drawable.
                             fgIconView.setImageState(
@@ -277,40 +230,9 @@ object DeviceEntryIconViewBinder {
         disposables +=
             bgView.repeatWhenAttached(mainImmediateDispatcher) {
                 repeatOnLifecycle(Lifecycle.State.CREATED) {
-                    if (enableLockscreenBlur()) {
-                        bgView.background =
-                            bgView.viewRootImpl.createBackgroundBlurDrawable().apply {
-                                setBlurRadius(
-                                    bgView.context.resources.getDimensionPixelOffset(
-                                        R.dimen.fingerprint_icon_blur_radius
-                                    )
-                                )
-                                setVisible(false, false)
-                            }
-                        bgView.addOnLayoutChangeListener(layoutChangeListener)
-                        bgView.doOnDetach {
-                            bgView.removeOnLayoutChangeListener(layoutChangeListener)
-                        }
-
-                        launch("$TAG#windowRootViewBlurInteractor.isBlurCurrentlySupported") {
-                            windowRootViewBlurInteractor.isBlurCurrentlySupported.collect {
-                                isSupported ->
-                                bgView.background?.setVisible(isSupported, false)
-                            }
-                        }
-                    }
-
                     launch("$TAG#bgViewModel.alpha") {
                         bgViewModel.alpha.collect { alpha ->
                             bgView.alpha = alpha
-                            if (enableLockscreenBlur()) {
-                                bgView.background?.alpha = (255 * alpha).toInt()
-                            }
-                        }
-                    }
-                    launch("$TAG#bgViewModel.color") {
-                        bgViewModel.color.collect { color ->
-                            bgView.imageTintList = ColorStateList.valueOf(color)
                         }
                     }
                 }
