@@ -74,17 +74,6 @@ public class EmergencyButton extends Button {
                 return false;
             });
         }
-        if (Flags.bouncerUiRevamp2()) {
-            setTypeface(Typeface.create(FontStyles.GSF_TITLE_MEDIUM, Typeface.NORMAL));
-            Drawable background = getBackground();
-            int bgColor = mContext.getColor(KeyguardBouncerConstants.Color.actionButtonBg);
-            if (background != null) {
-                background.setTint(bgColor);
-            } else {
-                setBackgroundColor(bgColor);
-            }
-            setTextColor(mContext.getColor(KeyguardBouncerConstants.Color.actionButtonText));
-        }
     }
 
     @Override

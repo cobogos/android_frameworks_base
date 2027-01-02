@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- A key of the PIN is as tall as in Phone: the touch target and a space of 5. -->
+    <dimen name="brise_unlock_key">64dp</dimen>
+    <!-- The seconds to wait are Display at one and a half times its size. -->
+    <dimen name="brise_unlock_wait_size">90sp</dimen>
+</resources>

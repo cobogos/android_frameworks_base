@@ -41,6 +41,8 @@ import com.android.systemui.res.R;
 
 import java.util.ArrayList;
 
+import org.cobogos.systemui.UnlockBlocks;
+
 /**
  * A View similar to a textView which contains password text and can animate when the text is
  * changed
@@ -148,13 +150,8 @@ public class PasswordTextView extends BasePasswordTextView {
 
     @Override
     protected PinShapeInput inflatePinShapeInput(boolean isPinHinting) {
-        if (isPinHinting) {
-            return (PinShapeInput) LayoutInflater.from(mContext).inflate(
-                    R.layout.keyguard_pin_shape_hinting_view, null);
-        } else {
-            return (PinShapeInput) LayoutInflater.from(mContext).inflate(
-                    R.layout.keyguard_pin_shape_non_hinting_view, null);
-        }
+        // CobogOS: a block for each digit. Android says how many only for a PIN of six.
+        return new UnlockBlocks(mContext, isPinHinting ? 6 : 0);
     }
 
     @Override

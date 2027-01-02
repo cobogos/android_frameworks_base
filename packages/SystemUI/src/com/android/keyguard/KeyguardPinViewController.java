@@ -180,14 +180,7 @@ public class KeyguardPinViewController
         boolean isAutoConfirmation = isAutoPinConfirmEnabledInSettings();
         mBackspaceKey.setTransparentMode(/* isTransparentMode= */
                 isAutoConfirmation && !mDisabledAutoConfirmation);
-        if (isAutoConfirmation) {
-            if (mPasswordEntry.getText().length() > 0
-                    || mDisabledAutoConfirmation) {
-                mBackspaceKey.setVisibility(View.VISIBLE);
-            } else {
-                mBackspaceKey.setVisibility(View.INVISIBLE);
-            }
-        }
+        // CobogOS: the key is always in its place.
     }
     /** Updates whether to use pin hinting or not. */
     void updatePinHinting() {
@@ -212,7 +205,9 @@ public class KeyguardPinViewController
         //Checks if user has enabled the auto confirm in Settings
         return mLockPatternUtils.isAutoPinConfirmEnabled(
                 mSelectedUserInteractor.getSelectedUserId())
-                && mPinLength != LockPatternUtils.PIN_LENGTH_UNAVAILABLE;
+                // CobogOS: a shorter PIN always has OK. Without it, whoever holds the phone would
+                // know how many digits there are.
+                && mPinLength >= DEFAULT_PIN_LENGTH;
     }
 
     /** UI Events for the auto confirmation feature in*/

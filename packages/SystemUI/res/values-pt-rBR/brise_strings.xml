@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="brise_unlock_wait">espere</string>
+    <string name="brise_unlock_wait_line">Errado %d vezes. Tente de novo em</string>
+    <string name="brise_unlock_two_tries">Errado. Restam duas tentativas</string>
+    <string name="brise_unlock_one_try">Errado. Resta uma tentativa</string>
+</resources>

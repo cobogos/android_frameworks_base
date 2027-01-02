@@ -9,4 +9,8 @@
     <!-- The lock screen, in LockScreen.kt. -->
     <item type="id" name="brise_lock_shade" />
     <item type="id" name="brise_lock_words" />
+    <!-- What unlocks the phone, in Unlock.kt. -->
+    <item type="id" name="brise_unlock_heading" />
+    <item type="id" name="brise_unlock_entry" />
+    <item type="id" name="brise_unlock_wait" />
 </resources>

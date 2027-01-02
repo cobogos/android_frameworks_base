@@ -20,7 +20,7 @@
         style="@style/Keyguard.Bouncer.PrimaryMessage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/keyguard_lock_padding"
+        android:layout_marginTop="@dimen/brise_space_2"
         android:focusable="false"
          />
 

@@ -43,6 +43,8 @@ import com.android.systemui.bouncer.shared.constants.PinBouncerConstants.Color;
 import com.android.systemui.bouncer.ui.helper.BouncerHapticPlayer;
 import com.android.systemui.res.R;
 
+import org.cobogos.systemui.Unlock;
+
 /**
  * Viewgroup for the bouncer numpad button, specifically for digits.
  */
@@ -124,18 +126,9 @@ public class NumPadKey extends ViewGroup implements NumPadAnimationListener, Num
 
         updateText();
 
-        Drawable background = getBackground();
-        if (background instanceof GradientDrawable) {
-            mAnimator = new NumPadAnimator(context, background.mutate(),
-                    R.style.NumPadKey, mDigitText, null, this);
-        } else {
-            mAnimator = null;
-        }
-
-        if (bouncerUiRevamp2()) {
-            mDigitText.setTypeface(
-                    Typeface.create(FontStyles.GSF_LABEL_SMALL_EMPHASIZED, Typeface.NORMAL));
-        }
+        // CobogOS: a block that gives in under the finger, in place of a circle that changes shape.
+        Unlock.dress(this);
+        mAnimator = null;
     }
 
     public void setDigit(int digit) {
@@ -184,7 +177,7 @@ public class NumPadKey extends ViewGroup implements NumPadAnimationListener, Num
      * Reload colors from resources.
      **/
     public void reloadColors() {
-        int textColor = getContext().getColor(Color.digit);
+        int textColor = android.graphics.Color.WHITE; // CobogOS: over the picture in both themes
         int klondikeColor = Utils.getColorAttr(getContext(), android.R.attr.textColorSecondary)
                 .getDefaultColor();
         mDigitText.setTextColor(textColor);
@@ -198,6 +191,7 @@ public class NumPadKey extends ViewGroup implements NumPadAnimationListener, Num
         if (lockscreenTimeoutDeactivatePinPad() && !isEnabled()) {
             return super.onTouchEvent(event);
         }
+        Unlock.press(this, event);
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 doHapticKeyClick();
@@ -232,6 +226,10 @@ public class NumPadKey extends ViewGroup implements NumPadAnimationListener, Num
                 || mOrientation == Configuration.ORIENTATION_LANDSCAPE;
         int height = shortenHeight ? (int) (width * .66f) : width;
 
+        // CobogOS: a key that was given a height has it.
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            height = MeasureSpec.getSize(heightMeasureSpec);
+        }
         setMeasuredDimension(getMeasuredWidth(), height);
     }
 

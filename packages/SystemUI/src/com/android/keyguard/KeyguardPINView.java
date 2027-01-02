@@ -146,39 +146,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
     }
 
     private void updateMargins() {
-        // Re-apply everything to the keys...
-        int bottomMargin = mContext.getResources().getDimensionPixelSize(
-                R.dimen.num_pad_entry_row_margin_bottom);
-        int rightMargin = mContext.getResources().getDimensionPixelSize(
-                R.dimen.num_pad_key_margin_end);
-        String ratio = mContext.getResources().getString(R.string.num_pad_key_ratio);
-
-        // mView contains all Views that make up the PIN pad; row0 = the entry test field, then
-        // rows 1-4 contain the buttons. Iterate over all views that make up the buttons in the pad,
-        // and re-set all the margins.
-        for (int row = 1; row < 5; row++) {
-            for (int column = 0; column < 3; column++) {
-                View key = mViews[row][column];
-
-                ConstraintLayout.LayoutParams lp =
-                        (ConstraintLayout.LayoutParams) key.getLayoutParams();
-
-                lp.dimensionRatio = ratio;
-
-                // Don't set any margins on the last row of buttons.
-                if (row != 4) {
-                    lp.bottomMargin = bottomMargin;
-                }
-
-                // Don't set margins on the rightmost buttons.
-                if (column != 2) {
-                    lp.rightMargin = rightMargin;
-                }
-
-                key.setLayoutParams(lp);
-            }
-        }
-
+        // CobogOS: the keys have their sizes in the layout.
         if (mIsSmallLockScreenLandscapeEnabled) {
             updateHalfFoldedConstraints();
         } else {
@@ -253,7 +221,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
     protected void onFinishInflate() {
         super.onFinishInflate();
 
-        mBouncerMessageArea = findViewById(R.id.bouncer_message_area);
+        mBouncerMessageArea = findViewById(R.id.brise_unlock_heading);
         mViews = new View[][]{
                 new View[]{
                         findViewById(R.id.row0), null, null
@@ -271,8 +239,8 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
                         findViewById(R.id.key9)
                 },
                 new View[]{
-                        findViewById(R.id.delete_button), findViewById(R.id.key0),
-                        findViewById(R.id.key_enter)
+                        findViewById(R.id.key_enter), findViewById(R.id.key0),
+                        findViewById(R.id.delete_button)
                 },
                 new View[]{
                         null, mEcaView, null
@@ -385,10 +353,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
                         0f,
                         1f
                 ));
-                if (!lockscreenTimeoutDeactivatePinPad()
-                        || !(view instanceof NumPadAnimationListener)) {
-                    view.setAlpha(scaledProgress);
-                }
+                view.setAlpha(scaledProgress);
                 int yDistance = mYTrans + mYTransOffset * i;
                 view.setTranslationY(
                         yDistance - (yDistance * standardProgress));

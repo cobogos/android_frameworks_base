@@ -25,31 +25,26 @@
         <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
         <item name="android:textColor">@color/materialColorOnSurface</item>
     </style>
-    <style name="Keyguard.Bouncer.PrimaryMessage" parent="Theme.SystemUI">
-        <item name="android:textSize">18sp</item>
-        <item name="android:lineHeight">24dp</item>
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
-        <item name="android:textColor">@color/materialColorOnSurface</item>
+    <!-- CobogOS: a line under the title, light in both themes. -->
+    <style name="Keyguard.Bouncer.PrimaryMessage" parent="Brise.Type.Title">
+        <item name="android:textColor">@android:color/white</item>
         <item name="android:singleLine">true</item>
-        <item name="android:textAlignment">center</item>
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:ellipsize">marquee</item>
     </style>
-    <style name="Keyguard.Bouncer.SecondaryMessage" parent="Theme.SystemUI">
-        <item name="android:textSize">14sp</item>
+    <style name="Keyguard.Bouncer.SecondaryMessage" parent="Brise.Type.Caption">
         <item name="android:maxLines">@integer/bouncer_secondary_message_lines</item>
-        <item name="android:lines">@integer/bouncer_secondary_message_lines</item>
-        <item name="android:textAlignment">center</item>
-        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+        <item name="android:textAlignment">viewStart</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/materialColorOnSurface</item>
+        <item name="android:textColor">@android:color/white</item>
     </style>
-    <style name="Keyguard.TextView.EmergencyButton" parent="Theme.SystemUI">
-        <item name="android:textColor">@color/materialColorOnTertiaryFixed</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:background">@drawable/kg_emergency_button_background</item>
-        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
-        <item name="android:paddingLeft">26dp</item>
-        <item name="android:paddingRight">26dp</item>
+    <style name="Keyguard.TextView.EmergencyButton" parent="Brise.Type.Body">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:paddingLeft">@dimen/brise_space_4</item>
+        <item name="android:paddingRight">@dimen/brise_space_4</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
     <style name="NumPadKey" parent="Theme.SystemUI">
@@ -63,15 +58,11 @@
       <item name="layout_constraintDimensionRatio">@string/num_pad_key_ratio</item>
       <item name="layout_constraintWidth_max">@dimen/num_pad_key_width</item>
     </style>
-    <style name="Widget.TextView.NumPadKey.Digit"
-           parent="@android:style/Widget.DeviceDefault.TextView">
+    <style name="Widget.TextView.NumPadKey.Digit" parent="Brise.Type.Pivot">
         <item name="android:singleLine">true</item>
-        <item name="android:gravity">center_horizontal|center_vertical</item>
-        <item name="android:background">@null</item>
-        <item name="android:textSize">32dp</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
-        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
-        <item name="android:paddingBottom">-16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@android:color/white</item>
     </style>
     <style name="Widget.TextView.Password" parent="@android:style/Widget.TextView">
         <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>

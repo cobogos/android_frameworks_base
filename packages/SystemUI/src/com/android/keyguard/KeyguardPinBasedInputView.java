@@ -52,6 +52,8 @@ import com.android.systemui.res.R;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.cobogos.systemui.Unlock;
+
 /**
  * A Pin based Keyguard input view
  */
@@ -210,21 +212,14 @@ public abstract class KeyguardPinBasedInputView extends KeyguardAbsKeyInputView 
 
         // Set selected property on so the view can send accessibility events.
         mPasswordEntry.setSelected(true);
-        if (!pinInputFieldStyledFocusState()) {
-            mPasswordEntry.setDefaultFocusHighlightEnabled(false);
-        }
+        // CobogOS: the blocks show what is typed, and nothing else does.
+        mPasswordEntry.setDefaultFocusHighlightEnabled(false);
 
         mOkButton = findViewById(R.id.key_enter);
 
-        if (Flags.bouncerUiRevamp2()) {
-            mOkButton.setImageResource(R.drawable.pin_bouncer_confirm);
-        }
+        mOkButton.setImageResource(org.cobogos.brise.resources.R.drawable.brise_icon_check);
         mDeleteButton = findViewById(R.id.delete_button);
-        if (Flags.bouncerUiRevamp2()) {
-            mDeleteButton.setDrawableForTransparentMode(R.drawable.pin_bouncer_delete_filled);
-            mDeleteButton.setDefaultDrawable(R.drawable.pin_bouncer_delete_outline);
-            mDeleteButton.setImageResource(R.drawable.pin_bouncer_delete_outline);
-        }
+        mDeleteButton.setImageResource(org.cobogos.brise.resources.R.drawable.brise_icon_erase);
         mDeleteButton.setVisibility(View.VISIBLE);
         mDeleteButton.setAccessibilityDelegate(
                 new AccessibilityDelegate() {
@@ -282,43 +277,8 @@ public abstract class KeyguardPinBasedInputView extends KeyguardAbsKeyInputView 
      * Begins an error animation for this view.
      **/
     public void startErrorAnimation() {
-        AnimatorSet animatorSet = new AnimatorSet();
-        List<Animator> animators = new ArrayList();
-        List<View> buttons = new ArrayList<>();
-        for (int i = 1; i <= 9; i++) {
-            buttons.add(mButtons[i]);
-        }
-        buttons.add(mDeleteButton);
-        buttons.add(mButtons[0]);
-        buttons.add(mOkButton);
-
-        int delay = 0;
-        for (int i = 0; i < buttons.size(); i++) {
-            final View button = buttons.get(i);
-            AnimatorSet animateWrapper = new AnimatorSet();
-            animateWrapper.setStartDelay(delay);
-
-            ValueAnimator scaleDownAnimator =  ValueAnimator.ofFloat(1f, 0.8f);
-            scaleDownAnimator.setInterpolator(Interpolators.STANDARD);
-            scaleDownAnimator.addUpdateListener(valueAnimator -> {
-                button.setScaleX((float) valueAnimator.getAnimatedValue());
-                button.setScaleY((float) valueAnimator.getAnimatedValue());
-            });
-            scaleDownAnimator.setDuration(50);
-
-            ValueAnimator scaleUpAnimator =  ValueAnimator.ofFloat(0.8f, 1f);
-            scaleUpAnimator.setInterpolator(Interpolators.STANDARD);
-            scaleUpAnimator.addUpdateListener(valueAnimator -> {
-                button.setScaleX((float) valueAnimator.getAnimatedValue());
-                button.setScaleY((float) valueAnimator.getAnimatedValue());
-            });
-            scaleUpAnimator.setDuration(617);
-
-            animateWrapper.playSequentially(scaleDownAnimator, scaleUpAnimator);
-            animators.add(animateWrapper);
-            delay += 33;
-        }
-        animatorSet.playTogether(animators);
-        animatorSet.start();
+        // CobogOS: what was typed and the keys shake once.
+        View entry = findViewById(R.id.brise_unlock_entry);
+        if (entry != null) Unlock.shake(entry);
     }
 }

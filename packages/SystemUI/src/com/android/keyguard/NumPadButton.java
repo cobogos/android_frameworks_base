@@ -39,6 +39,8 @@ import com.android.systemui.bouncer.ui.BouncerColors;
 import com.android.systemui.res.R;
 import com.android.systemui.util.ColorUtilKt;
 
+import org.cobogos.systemui.Unlock;
+
 /** Similar to the {@link NumPadKey}, but displays an image. */
 public class NumPadButton extends AlphaOptimizedImageButton
         implements NumPadAnimationListener, NumPadAnimatable {
@@ -99,6 +101,10 @@ public class NumPadButton extends AlphaOptimizedImageButton
                 || mOrientation == Configuration.ORIENTATION_LANDSCAPE;
         int height = shortenHeight ? (int) (width * .66f) : width;
 
+        // CobogOS: a key that was given a height has it.
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            height = MeasureSpec.getSize(heightMeasureSpec);
+        }
         setMeasuredDimension(getMeasuredWidth(), height);
     }
 
@@ -115,6 +121,7 @@ public class NumPadButton extends AlphaOptimizedImageButton
         if (lockscreenTimeoutDeactivatePinPad() && !isEnabled()) {
             return super.onTouchEvent(event);
         }
+        Unlock.press(this, event);
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 if (mAnimator != null) mAnimator.expand();
@@ -143,8 +150,8 @@ public class NumPadButton extends AlphaOptimizedImageButton
     }
 
     private void reloadIconTintWithAlpha(float alpha) {
-        int textColorResId = mIsTransparentMode ? Color.actionWithAutoConfirm : Color.action;
-        int iconColor = ColorUtilKt.getColorWithAlpha(getContext().getColor(textColorResId), alpha);
+        // CobogOS: over the picture in both themes.
+        int iconColor = ColorUtilKt.getColorWithAlpha(android.graphics.Color.WHITE, alpha);
         getDrawable().mutate().setTint(iconColor);
     }
 
@@ -171,17 +178,10 @@ public class NumPadButton extends AlphaOptimizedImageButton
             if (mDrawableForTransparentMode != 0) {
                 setImageResource(mDrawableForTransparentMode);
             }
-            setBackgroundColor(getResources().getColor(android.R.color.transparent));
         } else {
             if (mDefaultDrawable != 0) {
                 setImageResource(mDefaultDrawable);
             }
-            Drawable bgDrawable = getContext().getDrawable(R.drawable.num_pad_key_background);
-            if (Flags.bouncerUiRevamp2() && bgDrawable != null) {
-                int bgColor = BouncerColors.pinActionBg(getContext());
-                bgDrawable.setTint(bgColor);
-            }
-            setBackground(bgDrawable);
         }
         setupAnimator();
         reloadColors();
@@ -192,13 +192,10 @@ public class NumPadButton extends AlphaOptimizedImageButton
      * Set up the animator for the NumPadButton.
      */
     private void setupAnimator() {
-        Drawable background = getBackground();
-        if (background instanceof GradientDrawable) {
-            mAnimator = new NumPadAnimator(getContext(), background.mutate(),
-                    mStyleAttr, getDrawable(), this);
-        } else {
-            mAnimator = null;
-        }
+        // CobogOS: the same block as the digits, whether or not the PIN is its own answer.
+        Unlock.dress(this);
+        setScaleType(ScaleType.CENTER);
+        mAnimator = null;
     }
 
     @Override

@@ -273,7 +273,9 @@ public class KeyguardSecurityContainerController extends ViewController<Keyguard
         public void reportUnlockAttempt(int userId, boolean success, Duration timeout,
                 boolean isDuplicate) {
             if (timeout.isZero() && !success) {
-                mBouncerMessageInteractor.onPrimaryAuthIncorrectAttempt(isDuplicate);
+                // CobogOS: this try is counted further down. One made before is not counted again.
+                mBouncerMessageInteractor.onPrimaryAuthIncorrectAttempt(isDuplicate, isDuplicate
+                        ? 0 : mLockPatternUtils.getCurrentFailedPasswordAttempts(userId) + 1);
             }
             int bouncerSide = SysUiStatsLog.KEYGUARD_BOUNCER_PASSWORD_ENTERED__SIDE__DEFAULT;
             if (mView.isSidedSecurityMode()) {

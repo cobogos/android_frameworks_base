@@ -29,6 +29,7 @@ import com.android.systemui.bouncer.shared.model.Message
 import com.android.systemui.bouncer.ui.BouncerMessageView
 import com.android.systemui.lifecycle.repeatWhenAttached
 import com.android.systemui.log.BouncerLogger
+import com.android.systemui.res.R
 import com.android.app.tracing.coroutines.launchTraced as launch
 
 object BouncerMessageViewBinder {
@@ -56,7 +57,8 @@ object BouncerMessageViewBinder {
                         updateView(
                             view.primaryMessage,
                             view.primaryMessageView,
-                            message = it?.message,
+                            // CobogOS: the title says what is asked for, and the line does not repeat it.
+                            message = it?.message?.takeUnless { asked -> asked.messageResId in ASKED },
                             allowTruncation = true,
                         )
                         updateView(
@@ -71,6 +73,9 @@ object BouncerMessageViewBinder {
             }
         }
     }
+
+    private val ASKED =
+        setOf(R.string.keyguard_enter_pin, R.string.keyguard_enter_pattern, R.string.keyguard_enter_password)
 
     private fun updateView(
         controller: KeyguardMessageAreaController<KeyguardMessageArea>?,
@@ -96,7 +101,8 @@ object BouncerMessageViewBinder {
             controller.setMessage(newMessage, message.animate)
         } else {
             controller.setIsVisible(false)
-            controller.setMessage(0)
+            // CobogOS: it leaves at once, as the same words may be back before an animation ends.
+            controller.setMessage(null as CharSequence?, false)
         }
         message?.colorState?.let { controller.setNextMessageColor(it) }
         view.ellipsize =

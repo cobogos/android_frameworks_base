@@ -45,15 +45,6 @@ class BouncerMessageView : LinearLayout {
         super.onFinishInflate()
         primaryMessageView = findViewById(R.id.bouncer_primary_message_area)
         secondaryMessageView = findViewById(R.id.bouncer_secondary_message_area)
-
-        if (Flags.bouncerUiRevamp2()) {
-            primaryMessageView?.apply {
-                typeface = Typeface.create(FontStyles.GSF_TITLE_LARGE_EMPHASIZED, Typeface.NORMAL)
-            }
-            secondaryMessageView?.apply {
-                typeface = Typeface.create(FontStyles.GSF_TITLE_MEDIUM_EMPHASIZED, Typeface.NORMAL)
-            }
-        }
     }
 
     fun init(factory: KeyguardMessageAreaController.Factory) {

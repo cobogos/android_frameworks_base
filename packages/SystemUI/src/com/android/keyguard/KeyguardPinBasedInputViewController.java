@@ -213,11 +213,14 @@ public abstract class KeyguardPinBasedInputViewController<T extends KeyguardPinB
              * hence the dimension change in code. When the flags are removed these dimensions
              * should be set in resources permanently and the code below removed.
              */
-            ViewGroup.LayoutParams layoutParams = mPasswordEntry.getLayoutParams();
-            layoutParams.width = (int) getResources().getDimension(
-                    R.dimen.keyguard_pin_field_width);
-            layoutParams.height = (int) getResources().getDimension(
-                    R.dimen.keyguard_pin_field_height);
+            // CobogOS: only a field that is drawn as one.
+            if (mPasswordEntry.getBackground() != null) {
+                ViewGroup.LayoutParams layoutParams = mPasswordEntry.getLayoutParams();
+                layoutParams.width = (int) getResources().getDimension(
+                        R.dimen.keyguard_pin_field_width);
+                layoutParams.height = (int) getResources().getDimension(
+                        R.dimen.keyguard_pin_field_height);
+            }
         }
 
         mPasswordEntry.sendAccessibilityEvent(TYPE_VIEW_FOCUSED);

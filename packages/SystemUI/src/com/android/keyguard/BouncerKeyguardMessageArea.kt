@@ -85,6 +85,10 @@ open class BouncerKeyguardMessageArea(context: Context?, attrs: AttributeSet?) :
         }
 
         if (!animate) {
+            // CobogOS: a line that was still leaving would take this one with it.
+            animatorSet.cancel()
+            textAboutToShow = null
+            alpha = 1f
             super.setMessage(msg, animate)
             return
         }

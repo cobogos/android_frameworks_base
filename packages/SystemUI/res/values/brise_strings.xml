@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: The CobogOS contributors
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- The title while nothing may be tried. It is shown in lowercase. [CHAR LIMIT=12] -->
+    <string name="brise_unlock_wait">wait</string>
+    <!-- Under that title, followed by the time left in large digits. -->
+    <string name="brise_unlock_wait_line">Wrong %d times. Try again in</string>
+    <!-- Under the title, after a wrong PIN, pattern, or password. -->
+    <string name="brise_unlock_two_tries">Wrong. Two tries left</string>
+    <string name="brise_unlock_one_try">Wrong. One try left</string>
+</resources>

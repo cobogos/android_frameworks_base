@@ -64,6 +64,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.cobogos.systemui.triesLeft
 
 private const val SYS_BOOT_REASON_PROP = "sys.boot.reason.last"
 private const val REBOOT_MAINLINE_UPDATE = "reboot,mainline_update"
@@ -365,7 +366,13 @@ constructor(
         }
     }
 
-    fun onPrimaryAuthIncorrectAttempt(isDuplicate: Boolean) {
+    /** CobogOS: [wrong] is how many tries were wrong, this one included, or 0 when it does not count. */
+    @JvmOverloads
+    fun onPrimaryAuthIncorrectAttempt(isDuplicate: Boolean, wrong: Int = 0) {
+        triesLeft(wrong)?.let {
+            setMessage(BouncerMessageModel(message = Message(messageResId = it, animate = false)))
+            return
+        }
         setMessage(
             BouncerMessageStrings.incorrectSecurityInput(
                     currentSecurityMode.toAuthModel(),

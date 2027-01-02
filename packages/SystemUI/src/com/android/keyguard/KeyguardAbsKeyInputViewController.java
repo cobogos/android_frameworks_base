@@ -52,6 +52,8 @@ import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 import java.time.Duration;
 import java.util.Optional;
 
+import org.cobogos.systemui.Unlock;
+
 public abstract class KeyguardAbsKeyInputViewController<T extends KeyguardAbsKeyInputView>
         extends KeyguardInputViewController<T> {
     private final KeyguardUpdateMonitor mKeyguardUpdateMonitor;
@@ -139,6 +141,11 @@ public abstract class KeyguardAbsKeyInputViewController<T extends KeyguardAbsKey
         // start fresh
         mDismissing = false;
         mView.resetPasswordText(false /* animate */, false /* announce */);
+        // CobogOS: the wait may have ended while the screen was off.
+        if (!shouldLockout(mLockPatternUtils.getLockoutEndTime(
+                mSelectedUserInteractor.getSelectedUserId()))) {
+            Unlock.wait(mView, 0, 0);
+        }
         resetState();
     }
 
@@ -170,6 +177,8 @@ public abstract class KeyguardAbsKeyInputViewController<T extends KeyguardAbsKey
         mView.setPasswordEntryInputEnabled(false);
         mLockedOut = true;
         long now = SystemClock.elapsedRealtime();
+        int wrong = mLockPatternUtils.getCurrentFailedPasswordAttempts(
+                mSelectedUserInteractor.getSelectedUserId());
         long secondsInFuture = (long) Math.ceil(
                 (lockoutEndTime.toMillis() - now) / 1000.0);
         getKeyguardSecurityCallback().onAttemptLockoutStart(secondsInFuture);
@@ -187,10 +196,13 @@ public abstract class KeyguardAbsKeyInputViewController<T extends KeyguardAbsKey
                             lockoutMessageModel.primaryFormatterArgs(),
                             lockoutMessageModel.getPrimaryMessage()),
                         /* animate= */ false);
+                // CobogOS: the time left is the only thing on the screen.
+                Unlock.wait(mView, secondsRemaining, wrong);
             }
 
             @Override
             public void onFinish() {
+                Unlock.wait(mView, 0, wrong);
                 mMessageAreaController.setMessage("");
                 mLockedOut = false;
                 resetState();
