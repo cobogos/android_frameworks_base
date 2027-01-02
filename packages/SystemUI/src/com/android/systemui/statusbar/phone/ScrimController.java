@@ -214,7 +214,8 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
     /**
      * Default alpha value for most scrims.
      */
-    protected static final float KEYGUARD_SCRIM_ALPHA = 0.2f;
+    // CobogOS: the lock screen darkens its picture where the words are (LockScreen.kt).
+    protected static final float KEYGUARD_SCRIM_ALPHA = 0f;
 
     /**
      * The default scrim under the shade and dialogs.

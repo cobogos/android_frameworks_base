@@ -658,25 +658,14 @@ public class KeyguardIndicationController {
     }
 
     private void updateLockScreenBatteryMsg(boolean animate) {
-        if (mBatteryPresent && (mPowerPluggedIn || mEnableBatteryDefender)) {
-            String powerIndication = computePowerIndication();
-            if (DEBUG_CHARGING_SPEED) {
-                powerIndication += ",  " + (mChargingWattage / 1000) + " mW";
-            }
-
-            mKeyguardLogger.logUpdateBatteryIndication(powerIndication, mPowerPluggedIn);
-            mRotateTextViewController.updateIndication(
-                    INDICATION_TYPE_BATTERY,
-                    new KeyguardIndication.Builder()
-                            .setMessage(powerIndication)
-                            .setTextColor(getInitialTextColorState())
-                            .build(),
-                    animate);
-        } else {
-            mKeyguardLogger.log(TAG, LogLevel.DEBUG, "hide battery indication");
-            // don't show the charging information
-            mRotateTextViewController.hideIndication(INDICATION_TYPE_BATTERY);
-        }
+        // The status bar says how the battery is. Here it says how to go in.
+        mRotateTextViewController.updateIndication(
+                INDICATION_TYPE_BATTERY,
+                new KeyguardIndication.Builder()
+                        .setMessage(mContext.getString(R.string.keyguard_unlock))
+                        .setTextColor(getInitialTextColorState())
+                        .build(),
+                animate);
     }
 
     private void updateLockScreenUserLockedMsg(int userId) {

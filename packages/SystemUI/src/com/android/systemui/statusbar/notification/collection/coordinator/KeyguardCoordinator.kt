@@ -51,7 +51,9 @@ constructor(
     private val notifFilter: NotifFilter =
         object : NotifFilter(TAG) {
             override fun shouldFilterOut(entry: NotificationEntry, now: Long): Boolean =
-                keyguardNotificationVisibilityProvider.shouldHideNotification(entry)
+                // The lock screen of CobogOS only counts them (LockScreen.kt).
+                statusBarStateController.state == StatusBarState.KEYGUARD ||
+                    keyguardNotificationVisibilityProvider.shouldHideNotification(entry)
         }
 
     // TODO(b/206118999): merge this class with SensitiveContentCoordinator which also depends on
