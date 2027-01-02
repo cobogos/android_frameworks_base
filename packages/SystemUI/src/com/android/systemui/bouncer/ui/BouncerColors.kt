@@ -21,16 +21,13 @@ import com.android.systemui.Flags
 import com.android.systemui.bouncer.shared.constants.KeyguardBouncerConstants.ColorId.NUM_PAD_BACKGROUND
 import com.android.systemui.common.shared.colors.SurfaceEffectColors
 import com.android.systemui.res.R.color
-import com.android.systemui.shade.ui.ShadeColors
+import org.cobogos.systemui.Unlock
 
 object BouncerColors {
     @JvmStatic
     fun Context.surfaceColor(blurSupported: Boolean): Int {
-        return if (blurSupported) {
-            ShadeColors.shadePanel(context = this, blurSupported = blurSupported, withScrim = true)
-        } else {
-            getColor(color.bouncer_fallback_bg)
-        }
+        // CobogOS: the picture stays, darker, whether or not the phone can blur it.
+        return Unlock.SHADE
     }
 
     @JvmStatic

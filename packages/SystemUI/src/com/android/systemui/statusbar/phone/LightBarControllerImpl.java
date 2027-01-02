@@ -225,11 +225,14 @@ public class LightBarControllerImpl implements
     public void onNavigationBarAppearanceChanged(@Appearance int appearance, boolean nbModeChanged,
             int navigationBarMode, boolean navbarColorManagedByIme) {
         int diff = appearance ^ mAppearance;
-        if ((diff & APPEARANCE_LIGHT_NAVIGATION_BARS) != 0 || nbModeChanged) {
+        if ((diff & APPEARANCE_LIGHT_NAVIGATION_BARS) != 0 || nbModeChanged
+                || navbarColorManagedByIme != mNavbarColorManagedByIme) {
             final boolean last = mNavigationLight;
             mHasLightNavigationBar = isLight(appearance, navigationBarMode,
                     APPEARANCE_LIGHT_NAVIGATION_BARS);
-            final boolean ignoreScrimForce = mDirectReplying && mNavbarColorManagedByIme;
+            // CobogOS: over the keyboard of a password the buttons are as the keyboard asks.
+            final boolean ignoreScrimForce = (mDirectReplying && mNavbarColorManagedByIme)
+                    || (mBouncerVisible && navbarColorManagedByIme);
             final boolean darkForScrim = mForceDarkForScrim && !ignoreScrimForce;
             final boolean lightForScrim = mForceLightForScrim && !ignoreScrimForce;
             final boolean darkForQs = (mQsCustomizing || mQsExpanded) && !mBouncerVisible;
@@ -340,7 +343,8 @@ public class LightBarControllerImpl implements
                 scrimState == ScrimState.BOUNCER || scrimState == ScrimState.BOUNCER_SCRIMMED;
         final boolean forceForScrim = mBouncerVisible
                 || scrimBehindAlpha >= NAV_BAR_INVERSION_SCRIM_ALPHA_THRESHOLD;
-        final boolean scrimColorIsLight = scrimInFrontColor.supportsDarkText();
+        // CobogOS: what unlocks the phone is over a dark picture in both themes.
+        final boolean scrimColorIsLight = scrimInFrontColor.supportsDarkText() && !mBouncerVisible;
 
         mForceDarkForScrim = forceForScrim && !scrimColorIsLight;
         mForceLightForScrim = forceForScrim && scrimColorIsLight;

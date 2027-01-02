@@ -861,17 +861,8 @@ public class KeyguardSecurityContainer extends ConstraintLayout {
     }
 
     private void reloadBackgroundColor() {
-        if (mTransparentModeEnabled) {
-            setBackgroundColor(Color.TRANSPARENT);
-        } else {
-            if (Flags.bouncerUiRevamp2()) {
-                setBackgroundColor(BouncerColors.surfaceColor(mContext, false));
-            } else {
-                setBackgroundColor(
-                        getContext().getColor(
-                                com.android.internal.R.color.materialColorSurfaceDim));
-            }
-        }
+        // CobogOS: what darkens the picture is the scrim behind it, with and without blur.
+        setBackgroundColor(Color.TRANSPARENT);
         invalidate();
     }
 

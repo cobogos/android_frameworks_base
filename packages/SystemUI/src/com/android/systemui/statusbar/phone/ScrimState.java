@@ -124,7 +124,7 @@ public enum ScrimState {
             if (Flags.bouncerUiRevamp()) {
                 mBehindAlpha = ScrimState.getColorAlpha(mBouncerSurfaceColor);
                 mNotifAlpha = 0f;
-                mBehindTint = mNotifTint = mBouncerSurfaceColor;
+                mBehindTint = mNotifTint = opaque(mBouncerSurfaceColor);
                 mFrontAlpha = 0f;
                 return;
             }
@@ -139,7 +139,7 @@ public enum ScrimState {
         public void setBouncerSurfaceColor(int surfaceColor) {
             super.setBouncerSurfaceColor(surfaceColor);
             if (Flags.bouncerUiRevamp()) {
-                mBehindTint = mNotifTint = mBouncerSurfaceColor;
+                mBehindTint = mNotifTint = opaque(mBouncerSurfaceColor);
                 return;
             }
             if (!mClipQsScrim) {
@@ -166,7 +166,7 @@ public enum ScrimState {
                     mBehindAlpha = 0f;
                 }
                 mFrontAlpha = ScrimState.getColorAlpha(mBouncerSurfaceColor);
-                mFrontTint = mBouncerSurfaceColor;
+                mFrontTint = opaque(mBouncerSurfaceColor);
                 return;
             }
             mBehindAlpha = 0;
@@ -665,6 +665,14 @@ public enum ScrimState {
 
     public void setNotifBlurRadius(float value) {
         mNotifBlurRadius = value;
+    }
+
+    /**
+     * CobogOS: the alpha of the color is the alpha of the scrim. Left in the tint, it would mix it
+     * with the light color of the theme.
+     */
+    private static int opaque(int color) {
+        return color | 0xff000000;
     }
 
     private static float getColorAlpha(int color) {

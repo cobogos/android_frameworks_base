@@ -684,8 +684,9 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
             mView.setTranslationX(0);
         }
 
-        if (mKeyguardStateController.isPrimaryBouncerShowing() && Flags.bouncerUiRevamp()) {
-            newAlpha = 0.0f;
+        // CobogOS: the status bar stays over what unlocks the phone.
+        if (mKeyguardStateController.isPrimaryBouncerShowing()) {
+            newAlpha = 1f;
         }
 
         boolean hideForBypass =
