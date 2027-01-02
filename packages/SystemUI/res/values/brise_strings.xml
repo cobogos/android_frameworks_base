@@ -9,6 +9,26 @@
     <!-- Under the title, after a wrong PIN, pattern, or password. -->
     <string name="brise_unlock_two_tries">Wrong. Two tries left</string>
     <string name="brise_unlock_one_try">Wrong. One try left</string>
+    <!-- The titles of the SIM card: its PIN, the code of the carrier, and the new PIN, twice. They are shown in lowercase. [CHAR LIMIT=12] -->
+    <string name="brise_unlock_sim_pin">sim pin</string>
+    <string name="brise_unlock_sim_puk">sim puk</string>
+    <string name="brise_unlock_new_pin">new pin</string>
+    <string name="brise_unlock_repeat_pin">repeat pin</string>
+    <!-- The two PINs are not the same. That of Android has an error of grammar. -->
+    <string name="brise_unlock_pins_differ">The two PINs are different. Start again</string>
+    <!-- What is wrong with the code of the SIM card, or what it is, and how many tries are left. -->
+    <plurals name="brise_unlock_sim_pin_wrong">
+        <item quantity="one">Wrong. %d try left. After it, the card asks for the code of the carrier</item>
+        <item quantity="other">Wrong. %d tries left</item>
+    </plurals>
+    <plurals name="brise_unlock_sim_puk_ask">
+        <item quantity="one">Enter the code your carrier gives. %d try left. After it, the card stops working for good</item>
+        <item quantity="other">Enter the code your carrier gives. %d tries left. After them, the card stops working for good</item>
+    </plurals>
+    <plurals name="brise_unlock_sim_puk_wrong">
+        <item quantity="one">Wrong. %d try left. After it, the card stops working for good</item>
+        <item quantity="other">Wrong. %d tries left. After them, the card stops working for good</item>
+    </plurals>
     <!-- The title over the field of the password. It is shown in lowercase. [CHAR LIMIT=12] -->
     <string name="brise_unlock_password">password</string>
     <!-- The button under the field of the password. -->

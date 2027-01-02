@@ -6,6 +6,23 @@
     <string name="brise_unlock_wait_line">Errado %d vezes. Tente de novo em</string>
     <string name="brise_unlock_two_tries">Errado. Restam duas tentativas</string>
     <string name="brise_unlock_one_try">Errado. Resta uma tentativa</string>
+    <string name="brise_unlock_sim_pin">pin do chip</string>
+    <string name="brise_unlock_sim_puk">puk do chip</string>
+    <string name="brise_unlock_new_pin">novo pin</string>
+    <string name="brise_unlock_repeat_pin">repita o pin</string>
+    <string name="brise_unlock_pins_differ">Os dois PINs são diferentes. Comece de novo</string>
+    <plurals name="brise_unlock_sim_pin_wrong">
+        <item quantity="one">Errado. Resta %d tentativa. Depois dela, o chip pede o código da operadora</item>
+        <item quantity="other">Errado. Restam %d tentativas</item>
+    </plurals>
+    <plurals name="brise_unlock_sim_puk_ask">
+        <item quantity="one">Digite o código que a operadora informa. Resta %d tentativa. Depois dela, o chip para de funcionar de vez</item>
+        <item quantity="other">Digite o código que a operadora informa. Restam %d tentativas. Depois delas, o chip para de funcionar de vez</item>
+    </plurals>
+    <plurals name="brise_unlock_sim_puk_wrong">
+        <item quantity="one">Errado. Resta %d tentativa. Depois dela, o chip para de funcionar de vez</item>
+        <item quantity="other">Errado. Restam %d tentativas. Depois delas, o chip para de funcionar de vez</item>
+    </plurals>
     <string name="brise_unlock_password">senha</string>
     <string name="brise_unlock_open">Desbloquear</string>
 </resources>

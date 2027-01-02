@@ -17,10 +17,6 @@
 package com.android.keyguard;
 
 import android.annotation.NonNull;
-import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -33,7 +29,6 @@ import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.uilatencystats.UiLatencyStatsManager;
 import android.util.Log;
-import android.view.WindowManager;
 import android.widget.ImageView;
 
 import com.android.internal.util.LatencyTracker;
@@ -49,6 +44,8 @@ import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
 import java.time.Duration;
 import java.util.Optional;
+
+import org.cobogos.systemui.Unlock;
 
 public class KeyguardSimPukViewController
         extends KeyguardPinBasedInputViewController<KeyguardSimPukView> {
@@ -68,7 +65,6 @@ public class KeyguardSimPukViewController
     private StateMachine mStateMachine = new StateMachine();
     private int mSubId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
     private CheckSimPuk mCheckSimPukThread;
-    private ProgressDialog mSimUnlockProgressDialog;
 
     KeyguardUpdateMonitorCallback mUpdateMonitorCallback = new KeyguardUpdateMonitorCallback() {
         @Override
@@ -88,7 +84,6 @@ public class KeyguardSimPukViewController
         }
     };
     private ImageView mSimImageView;
-    private AlertDialog mRemainingAttemptsDialog;
 
     protected KeyguardSimPukViewController(KeyguardSimPukView view,
             KeyguardUpdateMonitor keyguardUpdateMonitor,
@@ -185,20 +180,29 @@ public class KeyguardSimPukViewController
                     updateSim();
                 } else {
                     mState = ENTER_PIN; // try again?
-                    msg = com.android.systemui.res.R.string.kg_invalid_confirm_pin_hint;
+                    msg = com.android.systemui.res.R.string.brise_unlock_pins_differ;
                 }
             }
             mView.resetPasswordText(true /* animate */, true /* announce */);
+            showStep();
             if (msg != 0) {
                 mMessageAreaController.setMessage(msg);
             }
         }
 
 
+        /** CobogOS: the title says which of the three is asked for. */
+        private void showStep() {
+            Unlock.title(mView, mState == ENTER_PUK ? R.string.brise_unlock_sim_puk
+                    : mState == ENTER_PIN ? R.string.brise_unlock_new_pin
+                    : R.string.brise_unlock_repeat_pin);
+        }
+
         void reset() {
             mPinText = "";
             mPukText = "";
             mState = ENTER_PUK;
+            showStep();
             handleSubInfoChangeIfNeeded();
             if (mShowDefaultMessage) {
                 showDefaultMessage();
@@ -292,16 +296,15 @@ public class KeyguardSimPukViewController
     }
 
     private void updateSim() {
-        getSimUnlockProgressDialog().show();
+        // CobogOS: the line says it, in place of a dialog.
+        Unlock.ask(mView, true);
 
         if (mCheckSimPukThread == null) {
             mCheckSimPukThread = new CheckSimPuk(mPukText, mPinText, mSubId) {
                 @Override
                 void onSimLockChangedResponse(final PinResult result, int subId) {
                     mView.post(() -> {
-                        if (mSimUnlockProgressDialog != null) {
-                            mSimUnlockProgressDialog.hide();
-                        }
+                        Unlock.ask(mView, false);
                         mView.resetPasswordText(true /* animate */,
                                 /* announce */
                                 result.getResult() != PinResult.PIN_RESULT_TYPE_SUCCESS);
@@ -320,18 +323,7 @@ public class KeyguardSimPukViewController
                                 mMessageAreaController.setMessage(mView.getPukPasswordErrorMessage(
                                         result.getAttemptsRemaining(), false,
                                         KeyguardEsimArea.isEsimLocked(mView.getContext(), mSubId)));
-                                if (result.getAttemptsRemaining() <= 2) {
-                                    // this is getting critical - show dialog
-                                    getPukRemainingAttemptsDialog(
-                                            result.getAttemptsRemaining()).show();
-                                } else {
-                                    // show message
-                                    mMessageAreaController.setMessage(
-                                            mView.getPukPasswordErrorMessage(
-                                                    result.getAttemptsRemaining(), false,
-                                                    KeyguardEsimArea.isEsimLocked(
-                                                            mView.getContext(), mSubId)));
-                                }
+                                mView.startErrorAnimation();
                             } else {
                                 mMessageAreaController.setMessage(mView.getResources().getString(
                                         R.string.kg_password_puk_failed));
@@ -357,21 +349,6 @@ public class KeyguardSimPukViewController
         return false;
     }
 
-    private Dialog getSimUnlockProgressDialog() {
-        if (mSimUnlockProgressDialog == null) {
-            mSimUnlockProgressDialog = new ProgressDialog(mView.getContext());
-            mSimUnlockProgressDialog.setMessage(
-                    mView.getResources().getString(R.string.kg_sim_unlock_progress_dialog_message));
-            mSimUnlockProgressDialog.setIndeterminate(true);
-            mSimUnlockProgressDialog.setCancelable(false);
-            if (!(mView.getContext() instanceof Activity)) {
-                mSimUnlockProgressDialog.getWindow().setType(
-                        WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-            }
-        }
-        return mSimUnlockProgressDialog;
-    }
-
     private void handleSubInfoChangeIfNeeded() {
         int subId = mKeyguardUpdateMonitor.getNextSubIdForState(
                 TelephonyManager.SIM_STATE_PUK_REQUIRED);
@@ -383,30 +360,9 @@ public class KeyguardSimPukViewController
     }
 
 
-    private Dialog getPukRemainingAttemptsDialog(int remaining) {
-        String msg = mView.getPukPasswordErrorMessage(remaining, false,
-                KeyguardEsimArea.isEsimLocked(mView.getContext(), mSubId));
-        if (mRemainingAttemptsDialog == null) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(mView.getContext());
-            builder.setMessage(msg);
-            builder.setCancelable(false);
-            builder.setNeutralButton(R.string.ok, null);
-            mRemainingAttemptsDialog = builder.create();
-            mRemainingAttemptsDialog.getWindow().setType(
-                    WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-        } else {
-            mRemainingAttemptsDialog.setMessage(msg);
-        }
-        return mRemainingAttemptsDialog;
-    }
-
     @Override
     public void onPause() {
-        // dismiss the dialog.
-        if (mSimUnlockProgressDialog != null) {
-            mSimUnlockProgressDialog.dismiss();
-            mSimUnlockProgressDialog = null;
-        }
+        Unlock.ask(mView, false);
     }
 
     /**

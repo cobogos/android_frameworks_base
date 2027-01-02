@@ -22,6 +22,7 @@ import android.widget.ImageView
 import androidx.core.graphics.drawable.DrawableCompat
 import com.android.systemui.res.R
 import com.android.systemui.bouncer.shared.constants.KeyguardBouncerConstants.ColorId.EMERGENCY_BUTTON
+import org.cobogos.systemui.Unlock
 
 abstract class KeyguardSimInputView(context: Context, attrs: AttributeSet) :
     KeyguardPinBasedInputView(context, attrs) {
@@ -32,7 +33,12 @@ abstract class KeyguardSimInputView(context: Context, attrs: AttributeSet) :
         super.onFinishInflate()
         simImageView = findViewById(R.id.keyguard_sim)
         disableESimButton = findViewById(R.id.keyguard_esim_area)
+        // CobogOS: a block, as the keys are.
+        disableESimButton?.let(Unlock::dress)
         super.onFinishInflate()
+        // CobogOS: a block for each digit, as in the PIN of the phone.
+        mPasswordEntry.setUsePinShapes(true)
+        mPasswordEntry.setIsPinHinting(false)
     }
 
     /** Set UI state based on whether there is a locked eSim card */

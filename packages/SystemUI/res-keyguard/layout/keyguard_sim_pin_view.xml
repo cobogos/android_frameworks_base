@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?><!--
+<?xml version="1.0" encoding="utf-8"?>
+<!--
 **
 ** Copyright 2012, The Android Open Source Project
 **
@@ -15,186 +16,268 @@
 ** limitations under the License.
 */
 -->
-<!-- This is the SIM PIN view that allows the user to enter a SIM PIN to unlock the device. -->
+
+<!-- CobogOS: as in docs/brise/lock-screen.md, and the same as the PIN of the phone. What is
+     behind it is the picture of the lock screen, darker. -->
 <com.android.keyguard.KeyguardSimPinView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:androidprv="http://schemas.android.com/apk/res-auto"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/keyguard_sim_pin_view"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:layout_gravity="center_horizontal|bottom"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical"
-    androidprv:layout_maxWidth="@dimen/keyguard_security_width"
-    android:layout_gravity="center_horizontal|bottom">
-    <include layout="@layout/keyguard_bouncer_message_area"/>
+    android:paddingHorizontal="@dimen/brise_space_5"
+    androidprv:layout_maxWidth="@dimen/keyguard_security_width">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <org.cobogos.systemui.UnlockHeading
+        android:id="@id/brise_unlock_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/brise_unlock_sim_pin" />
+
+    <!-- What is wrong, how many tries are left, and which of two cards it is. -->
+    <com.android.keyguard.BouncerKeyguardMessageArea
+        android:id="@+id/bouncer_message_area"
+        style="@style/Brise.Unlock.Line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" />
+
+    <!-- Android colors it by the card. The line says which one it is. -->
+    <ImageView
+        android:id="@+id/keyguard_sim"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_lockscreen_sim" />
+
+    <include
+        android:id="@+id/keyguard_esim_area"
+        layout="@layout/keyguard_esim_area"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/brise_size_touch_target"
+        android:layout_marginTop="@dimen/brise_space_4" />
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layoutDirection="ltr">
-        <LinearLayout
-            android:id="@+id/pin_area"
+        android:layout_marginBottom="@dimen/brise_space_4"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@id/brise_unlock_wait"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="@dimen/num_pad_entry_row_margin_bottom"
-            android:paddingBottom="@dimen/num_pad_entry_row_margin_bottom"
-            androidprv:layout_constraintBottom_toTopOf="@+id/flow1"
-            androidprv:layout_constraintEnd_toEndOf="parent"
-            androidprv:layout_constraintStart_toStartOf="parent"
-            androidprv:layout_constraintTop_toTopOf="parent">
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:textAppearance="@style/Brise.Type.Display"
+            android:textSize="@dimen/brise_unlock_wait_size"
+            android:textColor="@android:color/white"
+            android:visibility="gone" />
 
-            <ImageView
-                android:id="@+id/keyguard_sim"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center_horizontal"
-                android:src="@drawable/ic_lockscreen_sim"
-                app:tint="@color/background_protected" />
+        <FrameLayout
+            android:id="@id/brise_unlock_entry"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-            <include
-                android:id="@+id/keyguard_esim_area"
-                layout="@layout/keyguard_esim_area"
-                android:layout_gravity="center_horizontal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <com.android.keyguard.PasswordTextView
-                android:id="@+id/simPinEntry"
-                style="@style/Widget.TextView.Password"
-                android:layout_width="@dimen/keyguard_security_width"
-                android:layout_height="@dimen/keyguard_password_height"
-                android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
-                android:layout_gravity="center_horizontal"
-                androidprv:scaledTextSize="@integer/scaled_password_text_size" />
-        </LinearLayout>
-
-        <androidx.constraintlayout.helper.widget.Flow
-            android:id="@+id/flow1"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/pin_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:orientation="horizontal"
-            androidprv:constraint_referenced_ids="key1,key2,key3,key4,key5,key6,key7,key8,key9,delete_button,key0,key_enter"
-            androidprv:flow_horizontalGap="@dimen/num_pad_key_margin_end"
-            androidprv:flow_horizontalStyle="packed"
-            androidprv:flow_maxElementsWrap="3"
-            androidprv:flow_verticalBias="1.0"
-            androidprv:flow_verticalGap="@dimen/num_pad_entry_row_margin_bottom"
-            androidprv:flow_verticalStyle="packed"
-            androidprv:flow_wrapMode="aligned"
-            androidprv:layout_constraintBottom_toBottomOf="parent"
-            androidprv:layout_constraintEnd_toEndOf="parent"
-            androidprv:layout_constraintStart_toStartOf="parent"
-            androidprv:layout_constraintTop_toBottomOf="@id/pin_area" />
+            android:layoutDirection="ltr">
 
-        <com.android.keyguard.NumPadButton
-            android:id="@+id/delete_button"
-            style="@style/NumPadKey.Delete"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key0"
-            android:contentDescription="@string/keyboardview_keycode_delete" />
+            <com.android.keyguard.AlphaOptimizedRelativeLayout
+                android:id="@+id/row0"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/brise_space_8"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key1">
 
-        <com.android.keyguard.NumPadButton
-            android:id="@+id/key_enter"
-            style="@style/NumPadKey.Enter"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:contentDescription="@string/keyboardview_keycode_enter" />
-
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key1"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key2"
-            androidprv:digit="1"
-            androidprv:textView="@+id/simPinEntry" />
-
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key2"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key3"
-            androidprv:digit="2"
-            androidprv:textView="@+id/simPinEntry" />
-
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key3"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key4"
-            androidprv:digit="3"
-            androidprv:textView="@+id/simPinEntry" />
-
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key4"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key5"
-            androidprv:digit="4"
-            androidprv:textView="@+id/simPinEntry" />
-
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key5"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key6"
-            androidprv:digit="5"
-            androidprv:textView="@+id/simPinEntry" />
+                <com.android.keyguard.PasswordTextView
+                    android:id="@+id/simPinEntry"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/brise_size_icon"
+                    android:background="@null"
+                    android:contentDescription="@string/keyguard_accessibility_sim_pin_area"
+                    androidprv:scaledTextSize="@integer/scaled_password_text_size" />
+            </com.android.keyguard.AlphaOptimizedRelativeLayout>
 
 
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key6"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key7"
-            androidprv:digit="6"
-            androidprv:textView="@+id/simPinEntry" />
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key1"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toStartOf="parent"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key2"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key4"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key2"
+                android:nextFocusForward="@+id/key2"
+                androidprv:digit="1"
+                androidprv:textView="@+id/simPinEntry" />
 
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key7"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key8"
-            androidprv:digit="7"
-            androidprv:textView="@+id/simPinEntry" />
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key2"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key1"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key3"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key5"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key3"
+                android:nextFocusForward="@+id/key3"
+                androidprv:digit="2"
+                androidprv:textView="@+id/simPinEntry" />
 
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key8"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key9"
-            androidprv:digit="8"
-            androidprv:textView="@+id/simPinEntry" />
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key3"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key2"
+                androidprv:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key6"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key4"
+                android:nextFocusForward="@+id/key4"
+                androidprv:digit="3"
+                androidprv:textView="@+id/simPinEntry" />
 
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key9"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/delete_button"
-            androidprv:digit="9"
-            androidprv:textView="@+id/simPinEntry" />
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key4"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toStartOf="parent"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key5"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key7"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key5"
+                android:nextFocusForward="@+id/key5"
+                androidprv:digit="4"
+                androidprv:textView="@+id/simPinEntry" />
 
-        <com.android.keyguard.NumPadKey
-            android:id="@+id/key0"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:accessibilityTraversalBefore="@id/key_enter"
-            androidprv:digit="0"
-            androidprv:textView="@+id/simPinEntry" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key5"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key4"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key6"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key8"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key6"
+                android:nextFocusForward="@+id/key6"
+                androidprv:digit="5"
+                androidprv:textView="@+id/simPinEntry" />
 
-    <include
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key6"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key5"
+                androidprv:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key9"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key7"
+                android:nextFocusForward="@+id/key7"
+                androidprv:digit="6"
+                androidprv:textView="@+id/simPinEntry" />
+
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key7"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toStartOf="parent"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key8"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key_enter"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key8"
+                android:nextFocusForward="@+id/key8"
+                androidprv:digit="7"
+                androidprv:textView="@+id/simPinEntry" />
+
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key8"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key7"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key9"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/key0"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key9"
+                android:nextFocusForward="@+id/key9"
+                androidprv:digit="8"
+                androidprv:textView="@+id/simPinEntry" />
+
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key9"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key8"
+                androidprv:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toTopOf="@+id/delete_button"
+                android:layout_marginBottom="@dimen/brise_tile_gap"
+                android:accessibilityTraversalBefore="@id/key_enter"
+                android:nextFocusForward="@+id/key_enter"
+                androidprv:digit="9"
+                androidprv:textView="@+id/simPinEntry" />
+
+            <com.android.keyguard.NumPadButton
+                android:id="@+id/key_enter"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toStartOf="parent"
+                androidprv:layout_constraintEnd_toStartOf="@+id/key0"
+                androidprv:layout_constraintBottom_toBottomOf="parent"
+                android:accessibilityTraversalBefore="@id/key0"
+                android:nextFocusForward="@+id/key0"
+                android:contentDescription="@string/keyboardview_keycode_enter" />
+
+            <com.android.keyguard.NumPadKey
+                android:id="@+id/key0"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key_enter"
+                androidprv:layout_constraintEnd_toStartOf="@+id/delete_button"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toBottomOf="parent"
+                android:accessibilityTraversalBefore="@id/delete_button"
+                android:nextFocusForward="@+id/delete_button"
+                androidprv:digit="0"
+                androidprv:textView="@+id/simPinEntry" />
+
+            <com.android.keyguard.NumPadButton
+                android:id="@+id/delete_button"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/brise_unlock_key"
+                androidprv:layout_constraintStart_toEndOf="@id/key0"
+                androidprv:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginStart="@dimen/brise_tile_gap"
+                androidprv:layout_constraintBottom_toBottomOf="parent"
+                android:contentDescription="@string/keyboardview_keycode_delete" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        </FrameLayout>
+    </FrameLayout>
+
+    <include layout="@layout/keyguard_eca"
         android:id="@+id/keyguard_selector_fade_container"
-        layout="@layout/keyguard_eca"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="2dp"
-        android:layout_marginTop="@dimen/keyguard_eca_top_margin"
-        android:gravity="center_horizontal"
-        android:orientation="vertical" />
+        android:layout_marginBottom="@dimen/brise_space_2"
+        android:gravity="center_horizontal"/>
+
 </com.android.keyguard.KeyguardSimPinView>

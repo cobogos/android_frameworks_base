@@ -9,6 +9,7 @@ import android.animation.Keyframe
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -52,6 +53,11 @@ object Unlock {
 
     /** A key, and a block of the wall that was not passed. */
     internal val KEY = Color.argb(0.45f, 0f, 0f, 0f)
+
+    /** What the SIM card says of the tries it has left. */
+    @JvmStatic
+    fun tries(resources: Resources, message: Int, left: Int): String =
+        resources.getQuantityString(message, left, left)
 
     /** Gives a key its block. */
     @JvmStatic
@@ -100,6 +106,18 @@ object Unlock {
             .start()
     }
 
+    /** While the SIM card answers, which takes a few seconds, its line says so and there are no keys to touch. */
+    @JvmStatic
+    fun ask(page: View, asking: Boolean) {
+        page.findViewById<View>(R.id.brise_unlock_entry)?.visibility = if (asking) View.INVISIBLE else View.VISIBLE
+    }
+
+    /** The PUK, the new PIN, and the same PIN again are three steps of one screen. */
+    @JvmStatic
+    fun title(page: View, text: Int) {
+        page.findViewById<UnlockHeading>(R.id.brise_unlock_heading)?.ask(text)
+    }
+
     /** While it waits, the [seconds] left are the only thing on the screen. With none left, the keys are back. */
     @JvmStatic
     fun wait(page: View, seconds: Long, wrong: Int) {
@@ -117,7 +135,7 @@ object Unlock {
 
 /** The title, which says what is asked for. */
 class UnlockHeading(context: Context, attributes: AttributeSet?) : LinearLayout(context, attributes) {
-    private val asked: String
+    private var asked: String
     private val title = text(BriseR.style.Brise_Type_Display)
     private val line = text(BriseR.style.Brise_Type_Title)
 
@@ -136,6 +154,11 @@ class UnlockHeading(context: Context, attributes: AttributeSet?) : LinearLayout(
         addView(title, LayoutParams(LayoutParams.MATCH_PARENT, title.lineHeight + title.lineHeight / 4))
         line.visibility = GONE
         addView(line, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
+    fun ask(text: Int) {
+        asked = context.getString(text).lowercase(resources.configuration.locales[0])
+        title.text = asked
     }
 
     fun wait(waiting: Boolean, wrong: Int) {

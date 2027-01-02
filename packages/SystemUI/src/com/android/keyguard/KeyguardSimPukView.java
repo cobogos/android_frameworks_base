@@ -16,13 +16,13 @@
 
 package com.android.keyguard;
 
-import static com.android.systemui.util.PluralMessageFormaterKt.icuMessageFormat;
-
 import android.content.Context;
 import android.util.AttributeSet;
 import android.util.Log;
 
 import com.android.systemui.res.R;
+
+import org.cobogos.systemui.Unlock;
 
 /**
  * Displays a PIN pad for entering a PUK (Pin Unlock Kode) provided by a carrier.
@@ -52,9 +52,9 @@ public class KeyguardSimPukView extends KeyguardSimInputView {
         if (attemptsRemaining == 0) {
             displayMessage = getContext().getString(R.string.kg_password_wrong_puk_code_dead);
         } else if (attemptsRemaining > 0) {
-            int msgId = isDefault ? R.string.kg_password_default_puk_message :
-                    R.string.kg_password_wrong_puk_code;
-            displayMessage = icuMessageFormat(getResources(), msgId, attemptsRemaining);
+            displayMessage = Unlock.tries(getResources(), isDefault
+                    ? R.plurals.brise_unlock_sim_puk_ask
+                    : R.plurals.brise_unlock_sim_puk_wrong, attemptsRemaining);
         } else {
             int msgId = isDefault ? R.string.kg_puk_enter_puk_hint :
                     R.string.kg_password_puk_failed;

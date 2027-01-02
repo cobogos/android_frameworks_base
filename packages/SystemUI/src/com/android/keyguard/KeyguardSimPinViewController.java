@@ -21,10 +21,6 @@ import static android.telephony.SubscriptionManager.INVALID_SUBSCRIPTION_ID;
 import static com.android.systemui.util.PluralMessageFormaterKt.icuMessageFormat;
 
 import android.annotation.NonNull;
-import android.app.AlertDialog;
-import android.app.AlertDialog.Builder;
-import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -38,7 +34,6 @@ import android.text.TextUtils;
 import android.uilatencystats.UiLatencyStatsManager;
 import android.util.Log;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ImageView;
 
 import com.android.internal.util.LatencyTracker;
@@ -54,13 +49,14 @@ import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
 import java.util.Optional;
 
+import org.cobogos.systemui.Unlock;
+
 public class KeyguardSimPinViewController
         extends KeyguardPinBasedInputViewController<KeyguardSimPinView> {
     public static final String TAG = "KeyguardSimPinView";
     private final KeyguardUpdateMonitor mKeyguardUpdateMonitor;
     private final TelephonyManager mTelephonyManager;
 
-    private ProgressDialog mSimUnlockProgressDialog;
     private CheckSimPin mCheckSimPinThread;
     private int mRemainingAttempts = -1;
     // Below flag is set to true during power-up or when a new SIM card inserted on device.
@@ -68,7 +64,6 @@ public class KeyguardSimPinViewController
     // be displayed to inform user about the number of remaining PIN attempts left.
     private boolean mShowDefaultMessage;
     private int mSubId = INVALID_SUBSCRIPTION_ID;
-    private AlertDialog mRemainingAttemptsDialog;
     private ImageView mSimImageView;
 
     protected boolean mIsInTestMode = false;
@@ -165,11 +160,7 @@ public class KeyguardSimPinViewController
     public void onPause() {
         super.onPause();
 
-        // dismiss the dialog.
-        if (mSimUnlockProgressDialog != null) {
-            mSimUnlockProgressDialog.dismiss();
-            mSimUnlockProgressDialog = null;
-        }
+        Unlock.ask(mView, false);
     }
 
     @Override
@@ -187,7 +178,9 @@ public class KeyguardSimPinViewController
             return;
         }
 
-        getSimUnlockProgressDialog().show();
+        // CobogOS: the line says it, in place of a dialog.
+        Unlock.ask(mView, true);
+        mMessageAreaController.setMessage(R.string.kg_sim_unlock_progress_dialog_message);
 
         if (mCheckSimPinThread == null) {
             mCheckSimPinThread = new CheckSimPin(mPasswordEntry.getText(), mSubId) {
@@ -195,9 +188,7 @@ public class KeyguardSimPinViewController
                 void onSimCheckResponse(final PinResult result, int subId) {
                     mView.post(() -> {
                         mRemainingAttempts = result.getAttemptsRemaining();
-                        if (mSimUnlockProgressDialog != null) {
-                            mSimUnlockProgressDialog.hide();
-                        }
+                        Unlock.ask(mView, false);
                         mView.resetPasswordText(true /* animate */,
                                 /* announce */
                                 result.getResult() != PinResult.PIN_RESULT_TYPE_SUCCESS);
@@ -211,16 +202,9 @@ public class KeyguardSimPinViewController
                         } else {
                             mShowDefaultMessage = false;
                             if (result.getResult() == PinResult.PIN_RESULT_TYPE_INCORRECT) {
-                                if (result.getAttemptsRemaining() <= 2) {
-                                    // this is getting critical - show dialog
-                                    getSimRemainingAttemptsDialog(
-                                            result.getAttemptsRemaining()).show();
-                                } else {
-                                    // show message
-                                    mMessageAreaController.setMessage(
-                                            getPinPasswordErrorMessage(
-                                                    result.getAttemptsRemaining(), false));
-                                }
+                                mView.startErrorAnimation();
+                                mMessageAreaController.setMessage(getPinPasswordErrorMessage(
+                                        result.getAttemptsRemaining(), false));
                             } else {
                                 // "PIN operation failed!" - no idea what this was and no way to
                                 // find out. :/
@@ -240,37 +224,6 @@ public class KeyguardSimPinViewController
         }
     }
 
-    private Dialog getSimUnlockProgressDialog() {
-        if (mSimUnlockProgressDialog == null) {
-            mSimUnlockProgressDialog = new ProgressDialog(mView.getContext());
-            mSimUnlockProgressDialog.setMessage(
-                    mView.getResources().getString(R.string.kg_sim_unlock_progress_dialog_message));
-            mSimUnlockProgressDialog.setIndeterminate(true);
-            mSimUnlockProgressDialog.setCancelable(false);
-            mSimUnlockProgressDialog.getWindow().setType(
-                    WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-        }
-        return mSimUnlockProgressDialog;
-    }
-
-
-    private Dialog getSimRemainingAttemptsDialog(int remaining) {
-        String msg = getPinPasswordErrorMessage(remaining, false);
-        if (mRemainingAttemptsDialog == null) {
-            Builder builder = new AlertDialog.Builder(mView.getContext());
-            builder.setMessage(msg);
-            builder.setCancelable(false);
-            builder.setNeutralButton(R.string.ok, null);
-            mRemainingAttemptsDialog = builder.create();
-            mRemainingAttemptsDialog.getWindow().setType(
-                    WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-        } else {
-            mRemainingAttemptsDialog.setMessage(msg);
-        }
-        return mRemainingAttemptsDialog;
-    }
-
-
     private String getPinPasswordErrorMessage(int attemptsRemaining, boolean isDefault) {
         String displayMessage;
         int msgId;
@@ -278,9 +231,11 @@ public class KeyguardSimPinViewController
             displayMessage = mView.getResources().getString(
                     R.string.kg_password_wrong_pin_code_pukked);
         } else if (attemptsRemaining > 0) {
-            msgId = isDefault ? R.string.kg_password_default_pin_message :
-                    R.string.kg_password_wrong_pin_code;
-            displayMessage = icuMessageFormat(mView.getResources(), msgId, attemptsRemaining);
+            displayMessage = isDefault
+                    ? icuMessageFormat(mView.getResources(),
+                            R.string.kg_password_default_pin_message, attemptsRemaining)
+                    : Unlock.tries(mView.getResources(),
+                            R.plurals.brise_unlock_sim_pin_wrong, attemptsRemaining);
         } else {
             msgId = isDefault ? R.string.kg_sim_pin_instructions : R.string.kg_password_pin_failed;
             displayMessage = mView.getResources().getString(msgId);
