@@ -32,7 +32,6 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.AnimationUtils;
-import android.view.animation.Interpolator;
 
 import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.constraintlayout.widget.ConstraintLayout;
@@ -40,16 +39,12 @@ import androidx.constraintlayout.widget.ConstraintSet;
 
 import com.android.internal.jank.InteractionJankMonitor;
 import com.android.internal.widget.LockPatternView;
-import com.android.settingslib.animation.AppearAnimationCreator;
 import com.android.settingslib.animation.AppearAnimationUtils;
 import com.android.settingslib.animation.DisappearAnimationUtils;
-import com.android.systemui.Flags;
-import com.android.systemui.bouncer.shared.constants.PatternBouncerConstants.ColorId;
 import com.android.systemui.res.R;
 import com.android.systemui.statusbar.policy.DevicePostureController.DevicePostureInt;
 
-public class KeyguardPatternView extends KeyguardInputView
-        implements AppearAnimationCreator<LockPatternView.CellState> {
+public class KeyguardPatternView extends KeyguardInputView {
 
     private static final String TAG = "SecurityPatternView";
     private static final boolean DEBUG = KeyguardConstants.DEBUG;
@@ -66,7 +61,6 @@ public class KeyguardPatternView extends KeyguardInputView
 
     private final AppearAnimationUtils mAppearAnimationUtils;
     private final DisappearAnimationUtils mDisappearAnimationUtils;
-    private final DisappearAnimationUtils mDisappearAnimationUtilsLocked;
     private final int[] mTmpPosition = new int[2];
     private final Rect mTempRect = new Rect();
     private final Rect mLockPatternScreenBounds = new Rect();
@@ -82,7 +76,6 @@ public class KeyguardPatternView extends KeyguardInputView
     private long mLastPokeTime = -UNLOCK_PATTERN_WAKE_INTERVAL_MS;
 
     BouncerKeyguardMessageArea mSecurityMessageDisplay;
-    private View mEcaView;
     @Nullable private MotionLayout mContainerMotionLayout;
     // TODO (b/293252410) - usage of mContainerConstraintLayout should be removed
     //  when the flag is enabled/removed
@@ -105,10 +98,6 @@ public class KeyguardPatternView extends KeyguardInputView
                 125, 1.2f /* translationScale */,
                 0.6f /* delayScale */, AnimationUtils.loadInterpolator(
                         mContext, android.R.interpolator.fast_out_linear_in));
-        mDisappearAnimationUtilsLocked = new DisappearAnimationUtils(context,
-                (long) (125 * DISAPPEAR_MULTIPLIER_LOCKED), 1.2f /* translationScale */,
-                0.6f /* delayScale */, AnimationUtils.loadInterpolator(
-                mContext, android.R.interpolator.fast_out_linear_in));
     }
 
     /**
@@ -229,19 +218,6 @@ public class KeyguardPatternView extends KeyguardInputView
         super.onFinishInflate();
 
         mLockPatternView = findViewById(R.id.lockPatternView);
-        if (Flags.bouncerUiRevamp2()) {
-            mLockPatternView.setDotColors(mContext.getColor(ColorId.dotColor), mContext.getColor(
-                    ColorId.activatedDotColor));
-            mLockPatternView.setColors(mContext.getColor(ColorId.pathColor), 0, 0);
-            mLockPatternView.setDotSizes(
-                    getResources().getDimensionPixelSize(R.dimen.keyguard_pattern_dot_size),
-                    getResources().getDimensionPixelSize(
-                            R.dimen.keyguard_pattern_activated_dot_size));
-            mLockPatternView.setPathWidth(
-                    getResources().getDimensionPixelSize(R.dimen.keyguard_pattern_stroke_width));
-        }
-
-        mEcaView = findViewById(R.id.keyguard_selector_fade_container);
     }
 
     @Override
@@ -290,16 +266,10 @@ public class KeyguardPatternView extends KeyguardInputView
         AppearAnimationUtils.startTranslationYAnimation(this, 0 /* delay */, 500 /* duration */,
                 0, mAppearAnimationUtils.getInterpolator(),
                 getAnimationListener(InteractionJankMonitor.CUJ_LOCKSCREEN_PATTERN_APPEAR));
-        mLockPatternView.post(() -> {
-            setAlpha(1f);
-            mAppearAnimationUtils.startAnimation2d(
-                    mLockPatternView.getCellStates(),
-                    () -> {
-                        enableClipping(true);
-                        mLockPatternView.invalidate();
-                    },
-                    KeyguardPatternView.this);
-        });
+        // CobogOS: the wall comes and goes whole, with the rest of the page.
+        animate().alpha(1f).setDuration(AppearAnimationUtils.DEFAULT_APPEAR_DURATION)
+                .setInterpolator(mAppearAnimationUtils.getInterpolator())
+                .withEndAction(() -> enableClipping(true));
         if (!TextUtils.isEmpty(mSecurityMessageDisplay.getText())) {
             mAppearAnimationUtils.createAnimation(mSecurityMessageDisplay, 0,
                     AppearAnimationUtils.DEFAULT_APPEAR_DURATION,
@@ -322,15 +292,14 @@ public class KeyguardPatternView extends KeyguardInputView
                 mDisappearAnimationUtils.getInterpolator(),
                 getAnimationListener(InteractionJankMonitor.CUJ_LOCKSCREEN_PATTERN_DISAPPEAR));
 
-        DisappearAnimationUtils disappearAnimationUtils = needsSlowUnlockTransition
-                ? mDisappearAnimationUtilsLocked : mDisappearAnimationUtils;
-        disappearAnimationUtils.startAnimation2d(mLockPatternView.getCellStates(),
-                () -> {
+        animate().alpha(0f).setDuration((long) (125 * durationMultiplier))
+                .setInterpolator(mDisappearAnimationUtils.getInterpolator())
+                .withEndAction(() -> {
                     enableClipping(true);
                     if (finishRunnable != null) {
                         finishRunnable.run();
                     }
-                }, KeyguardPatternView.this);
+                });
         if (!TextUtils.isEmpty(mSecurityMessageDisplay.getText())) {
             mDisappearAnimationUtils.createAnimation(mSecurityMessageDisplay, 0,
                     (long) (200 * durationMultiplier),
@@ -352,23 +321,6 @@ public class KeyguardPatternView extends KeyguardInputView
             setClipChildren(enable);
             mContainerMotionLayout.setClipToPadding(enable);
             mContainerMotionLayout.setClipChildren(enable);
-        }
-    }
-
-    @Override
-    public void createAnimation(final LockPatternView.CellState animatedCell, long delay,
-            long duration, float translationY, final boolean appearing,
-            Interpolator interpolator,
-            final Runnable finishListener) {
-        mLockPatternView.startCellStateAnimation(animatedCell,
-                1f, appearing ? 1f : 0f, /* alpha */
-                appearing ? translationY : 0f, appearing ? 0f : translationY, /* translation */
-                appearing ? 0f : 1f, 1f /* scale */,
-                delay, duration, interpolator, finishListener);
-        if (finishListener != null) {
-            // Also animate the Emergency call
-            mAppearAnimationUtils.createAnimation(mEcaView, delay, duration, translationY,
-                    appearing, interpolator, null);
         }
     }
 

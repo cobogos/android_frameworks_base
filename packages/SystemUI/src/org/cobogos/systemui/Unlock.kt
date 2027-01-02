@@ -40,7 +40,7 @@ internal fun timeLeft(seconds: Long, locale: Locale): String =
     if (seconds <= 60) String.format(locale, "%d", seconds) else DateUtils.formatElapsedTime(seconds)
 
 /**
- * The look of what unlocks the phone: a PIN, and later a pattern and a password. Android's own views
+ * The look of what unlocks the phone: a PIN, a pattern, or a password. Android's own views
  * keep the work, which is to read what is typed and to check it. Here is only how they are drawn.
  */
 object Unlock {
@@ -50,7 +50,8 @@ object Unlock {
     /** What darkens the picture behind it. The words are light in both themes. */
     @JvmField val SHADE = Color.argb(0.72f, 0f, 0f, 0f)
 
-    private val KEY = Color.argb(0.45f, 0f, 0f, 0f)
+    /** A key, and a block of the wall that was not passed. */
+    internal val KEY = Color.argb(0.45f, 0f, 0f, 0f)
 
     /** Gives a key its block. */
     @JvmStatic
@@ -64,10 +65,17 @@ object Unlock {
 
     /** A key gives in under the finger, as a Tile does. */
     @JvmStatic
-    fun press(key: View, event: MotionEvent) {
+    fun press(key: View, event: MotionEvent) = press(key, event, BriseR.dimen.brise_motion_press_scale_tile)
+
+    /** A button gives in less, as a control does. */
+    @JvmStatic
+    fun pressControl(button: View, event: MotionEvent) =
+        press(button, event, BriseR.dimen.brise_motion_press_scale_control)
+
+    private fun press(key: View, event: MotionEvent, pressed: Int) {
         val scale =
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> key.resources.getFloat(BriseR.dimen.brise_motion_press_scale_tile)
+                MotionEvent.ACTION_DOWN -> key.resources.getFloat(pressed)
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> 1f
                 else -> return
             }

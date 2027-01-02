@@ -53,6 +53,8 @@ import com.android.systemui.res.R;
 import com.android.systemui.statusbar.policy.DevicePostureController;
 import com.android.systemui.user.domain.interactor.SelectedUserInteractor;
 
+import org.cobogos.systemui.Unlock;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -336,6 +338,14 @@ public class KeyguardPatternViewController
         mLockPatternView.clearPattern();
 
         displayDefaultSecurityMessage();
+        // CobogOS: the wait may have ended, or gone on, while the screen was off.
+        Duration lockoutEndTime = mLockPatternUtils.getLockoutEndTime(
+                mSelectedUserInteractor.getSelectedUserId());
+        if (lockoutEndTime.isZero()) {
+            Unlock.wait(mView, 0, 0);
+        } else {
+            handleAttemptLockout(lockoutEndTime);
+        }
     }
 
     @Override
@@ -434,6 +444,11 @@ public class KeyguardPatternViewController
     }
 
     private void handleAttemptLockout(Duration lockoutEndTime) {
+        if (mCountdownTimer != null) {
+            mCountdownTimer.cancel();
+        }
+        int wrong = mLockPatternUtils.getCurrentFailedPasswordAttempts(
+                mSelectedUserInteractor.getSelectedUserId());
         mLockPatternView.clearPattern();
         mLockPatternView.setEnabled(false);
         final long elapsedRealtime = SystemClock.elapsedRealtime();
@@ -455,10 +470,13 @@ public class KeyguardPatternViewController
                                 lockoutMessageModel.getPrimaryMessage()),
                         /* animate= */ false
                 );
+                // CobogOS: the time left is the only thing on the screen.
+                Unlock.wait(mView, secondsRemaining, wrong);
             }
 
             @Override
             public void onFinish() {
+                Unlock.wait(mView, 0, wrong);
                 mLockPatternView.setEnabled(true);
                 displayDefaultSecurityMessage();
             }

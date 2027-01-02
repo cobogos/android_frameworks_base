@@ -39,4 +39,12 @@ class UnlockTest {
         assertEquals(300f, blocks.width, 0.01f)
         assertTrue(blocks.size < 24f)
     }
+
+    @Test
+    fun fills_the_width_with_the_blocks_of_the_wall_and_the_gaps_between_them() {
+        val wall = Wall(room = 316f, count = 3, gap = 8f)
+        assertEquals(100f, wall.side)
+        assertEquals(listOf(0f, 108f, 216f), (0..2).map(wall::start))
+        assertEquals(listOf(50f, 158f, 266f), (0..2).map(wall::middle))
+    }
 }
