@@ -1599,7 +1599,8 @@ public final class NotificationPanelViewController implements
     }
 
     private boolean shouldExpandWhenNotFlinging() {
-        if (getExpandedFraction() > 0.5f) {
+        // CobogOS: the lock screen goes on past a third of the way, and otherwise settles back.
+        if (getExpandedFraction() > (mBarState == KEYGUARD ? 2f / 3f : 0.5f)) {
             return true;
         }
         if (mAllowExpandForSmallExpansion) {
@@ -1965,7 +1966,9 @@ public final class NotificationPanelViewController implements
 
     private int calculatePanelHeightShade() {
         // Bypass should always occupy the full height
-        if (mBarState == KEYGUARD && mKeyguardBypassController.getBypassEnabled()) {
+        // CobogOS: so should the lock screen, which has no cards to take its height from. It is the
+        // way the finger goes to unlock.
+        if (mBarState == KEYGUARD) {
             return mNotificationStackScrollLayoutController.getHeight();
         }
 

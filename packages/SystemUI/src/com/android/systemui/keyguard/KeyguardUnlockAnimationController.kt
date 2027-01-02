@@ -85,7 +85,8 @@ const val SURFACE_BEHIND_SCALE_PIVOT_Y = 0.66f
  * The dismiss amount is the inverse of the notification panel expansion, which decreases as the
  * lock screen is swiped away.
  */
-const val DISMISS_AMOUNT_SHOW_SURFACE_THRESHOLD = 0.15f
+// CobogOS: the lock screen is alone while it follows the finger. What is behind arrives once it is let go.
+const val DISMISS_AMOUNT_SHOW_SURFACE_THRESHOLD = 0.7f
 
 /**
  * Dismiss amount at which to complete the keyguard exit animation and hide the keyguard.
@@ -93,7 +94,7 @@ const val DISMISS_AMOUNT_SHOW_SURFACE_THRESHOLD = 0.15f
  * The dismiss amount is the inverse of the notification panel expansion, which decreases as the
  * lock screen is swiped away.
  */
-const val DISMISS_AMOUNT_EXIT_KEYGUARD_THRESHOLD = 0.3f
+const val DISMISS_AMOUNT_EXIT_KEYGUARD_THRESHOLD = 0.85f
 
 /**
  * How long the canned unlock animation takes. This is used if we are unlocking from biometric auth,

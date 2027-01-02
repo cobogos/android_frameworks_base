@@ -427,7 +427,9 @@ constructor(
                         currentKeyguardState == LOCKSCREEN &&
                         legacyShadeExpansion != 1f
                 ) {
-                    emit(MathUtils.constrainedMap(0f, 1f, 0.82f, 1f, legacyShadeExpansion))
+                    // CobogOS: it stays while it follows the finger, and leaves past the third of
+                    // the way where letting go unlocks.
+                    emit(MathUtils.constrainedMap(0f, 1f, 0.3f, 0.66f, legacyShadeExpansion))
                 } else if (
                     !onGlanceableHub &&
                         isKeyguardDismissible &&
