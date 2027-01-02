@@ -22,6 +22,7 @@
     android:id="@+id/keyguard_header"
     android:layout_width="match_parent"
     android:layout_height="@dimen/status_bar_header_height_keyguard"
+    android:layoutDirection="rtl"
     android:baselineAligned="false"
     >
 
@@ -86,8 +87,24 @@
         android:textAppearance="@style/TextAppearance.StatusBar.Default"
         android:textColor="?attr/wallpaperTextColorSecondary"
         android:singleLine="true"
+        android:visibility="gone"
         systemui:showMissingSim="true"
         systemui:showAirplaneMode="true"
         systemui:debugLocation="Keyguard" />
+
+    <!-- CobogOS: as in status_bar.xml, the clock is at the right and the icons at the left, and the
+         carrier is not said. -->
+    <com.android.systemui.statusbar.policy.Clock
+        android:id="@+id/clock"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="@dimen/status_bar_padding_start"
+        android:paddingTop="@dimen/status_bar_padding_top"
+        android:paddingStart="@dimen/status_bar_left_clock_starting_padding"
+        android:paddingEnd="@dimen/status_bar_left_clock_end_padding"
+        android:textAppearance="@style/TextAppearance.StatusBar.Default"
+        android:singleLine="true"
+        android:gravity="center_vertical|start" />
 
 </com.android.systemui.statusbar.phone.KeyguardStatusBarView>
