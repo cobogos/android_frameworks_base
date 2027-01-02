@@ -402,6 +402,15 @@ public class DefaultTransitionHandler implements Transitions.TransitionHandler {
             }
             if (change.hasFlags(TransitionInfo.FLAGS_IS_NON_APP_WINDOW)) {
                 // Wallpaper, IME, and system windows don't need any default animations.
+                // CobogOS: what opens was made transparent for its animation to show it. The
+                // wallpaper has none, and would stay out of sight until the end. It also goes under
+                // everything: the order of Home and the app is flipped below, which would leave
+                // the wallpaper over Home.
+                if (change.hasFlags(FLAG_IS_WALLPAPER)
+                        && TransitionUtil.isOpeningType(change.getMode())) {
+                    startTransaction.setAlpha(change.getLeash(), 1f);
+                    startTransaction.setLayer(change.getLeash(), 0);
+                }
                 continue;
             }
             final boolean isTask = change.getTaskInfo() != null;
